@@ -1,0 +1,96 @@
+from .models import ChatSession, Message
+from channels.layers import get_channel_layer
+from asgiref.sync import async_to_sync
+from django.http import JsonResponse
+from ninja import Router, Schema
+from typing import List, Optional
+from accounts.api import AuthBearer
+from .auth import create_room_session, generate_new_token
+from datetime import datetime
+from uuid import UUID
+
+router = Router(tags=["Web Chat"])
+
+class SessionsListSchema(Schema):
+    id: Optional[UUID]
+    visitor_name: Optional[str]
+    visitor_email: Optional[str]
+    visitor_ip: Optional[str]
+    site: str
+    status: str
+    created_at: datetime
+
+class ChatSessionSchemaIn(Schema):
+    visitor_token: Optional[str]
+    site: str = "leca.ir"
+
+class ChatSessionSchemaOut(Schema):
+    visitor_token: str
+    access_token: str
+    
+    
+@router.post("/sessions", auth=None, response=ChatSessionSchemaOut)
+def create_chat_session(request, data: ChatSessionSchemaIn):
+    session = ChatSession.objects.filter(visitor_token=data.visitor_token).first()
+    if session:
+        return JsonResponse({
+            'visitor_token': session.visitor_token,
+            'access_token': generate_new_token(session.id)
+        })
+        
+    visitor_token, access_token = create_room_session(site=data.site)
+    return JsonResponse({
+        'visitor_token': visitor_token, 
+        'access_token': access_token  
+    })
+    
+    
+@router.get("/get-sessions", auth=AuthBearer(), response=List[SessionsListSchema])
+def get_chat_session(request):
+    sessions = ChatSession.objects.all()
+    return sessions
+  
+  
+# @router.post("/replay", auth=None)
+# def send_replay(request, data: MessageScheme):
+#     if not data.visitor_id or not data.message:
+#         return JsonResponse({"status": "error", "detail": "visitor_id and message are required."}, status=400)
+    
+#     try:
+#         session = ChatSession.objects.get(visitor_id=data.visitor_id, is_active=True)
+#     except ChatSession.DoesNotExist:
+#         return JsonResponse({"status": "error", "detail": "Active session not found."}, status=404)
+    
+#     channel_layer = get_channel_layer()
+    
+#     async_to_sync(channel_layer.group_send)(
+#         f'chat_{data.visitor_id}',
+#         {
+#             'type': 'chat_message',
+#             'message': data.message,
+#             'sender': data.sender,
+#         }
+#     )
+    
+#     Message.objects.create(session=session, sender=data.sender, content=data.message)
+#     return JsonResponse({"status": "success", "message": "Admin message sent successfully."})
+
+# @router.get("/get-chat-sessions", auth=None, response=List[ChatSessionSchema])
+# def get_chat_sessions(request):
+#     sessions = ChatSession.objects.all()
+#     return sessions
+    
+# @router.get("/get-messgae/{visitor_id}", auth=None, response=MessageScheme)
+# def get_message(request, visitor_id):
+#     session = ChatSession.objects.get(visitor_id=visitor_id)
+
+#     message = Message.objects.filter(session=session).order_by('-id').first()
+
+#     if not message:
+#         return JsonResponse({"detail": "No message found"}, status=404)
+
+#     return {
+#         "visitor_id": visitor_id,
+#         "message": message.content,
+#         "sender": message.sender
+#     }

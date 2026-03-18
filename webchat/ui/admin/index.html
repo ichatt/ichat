@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Document</title>
+</head>
+
+<body>
+
+    <script type="module">
+        import ChatWidget from './ChatWidget.js';
+        new ChatWidget({
+            wsUrl: "ws://127.0.0.1:8000/ws/chat/admin", 
+            roomId: "b5881663-ac98-40d9-b2bd-92bf7c8e1d4b",                  
+            adminToken: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoxLCJleHAiOjE3NzQyNDQ5MTJ9.PmFG4159kDhlntqRlT1mVtxWoXBF7Zd4b-orfY-0-kI",               
+            title: "ارتباط با کاربر",
+            subtitle: "شما به عنوان ادمین متصل هستید"
+        });
+    </script>
+
+</body>
+</html>
