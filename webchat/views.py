@@ -49,8 +49,10 @@ def create_chat_session(request, data: ChatSessionSchemaIn):
 def get_chat_session(request):
     sessions = ChatSession.objects.all()
     return sessions
-  
-  
+
+
+
+
 # @router.post("/replay", auth=None)
 # def send_replay(request, data: MessageScheme):
 #     if not data.visitor_id or not data.message:

@@ -7,7 +7,7 @@ from ninja import NinjaAPI, Schema
 from ninja.security import HttpBearer
 from ninja.errors import HttpError
 from ninja import Router
-
+from django.http import JsonResponse
 
 router = Router(tags=['Auth'])
 
@@ -40,6 +40,8 @@ class TokenSchema(Schema):
 class UserSchema(Schema):
     id: int
     username: str
+    last_name: str
+    first_name: str
     email: str
     
 def create_jwt_token(user_id: int) -> str:
@@ -64,4 +66,13 @@ def login(request, data: LoginSchema):
 
 @router.get("/me", response=UserSchema, auth=AuthBearer())
 def get_current_user(request):
-    return request.auth
+    user = User.objects.select_related("profile").get(id=request.auth.id)
+    return JsonResponse(
+        {
+            "id": user.id,
+            "username": user.username,
+            "last_name": user.profile.last_name,
+            "first_name": user.profile.first_name,
+            "email": user.email
+        }
+    )

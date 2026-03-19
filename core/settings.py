@@ -40,7 +40,7 @@ INSTALLED_APPS = [
     'corsheaders',
     'channels',
     'accounts',
-    'webchat'
+    'webchat',
 ]
 
 MIDDLEWARE = [
