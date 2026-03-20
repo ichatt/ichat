@@ -8,6 +8,7 @@ from accounts.api import AuthBearer
 from .auth import create_room_session, generate_new_token
 from datetime import datetime
 from uuid import UUID
+from ninja import Body
 
 router = Router(tags=["Web Chat"])
 
@@ -21,7 +22,7 @@ class SessionsListSchema(Schema):
     created_at: datetime
 
 class ChatSessionSchemaIn(Schema):
-    visitor_token: Optional[str]
+    visitor_token: Optional[str] = None
     site: str = "leca.ir"
 
 class ChatSessionSchemaOut(Schema):
@@ -30,25 +31,27 @@ class ChatSessionSchemaOut(Schema):
     
     
 @router.post("/sessions", auth=None, response=ChatSessionSchemaOut)
-def create_chat_session(request, data: ChatSessionSchemaIn):
-    session = ChatSession.objects.filter(visitor_token=data.visitor_token).first()
-    if session:
-        return JsonResponse({
-            'visitor_token': session.visitor_token,
-            'access_token': generate_new_token(session.id)
-        })
-        
+def create_chat_session(request, data: ChatSessionSchemaIn = Body(None)):
+    if data and data.visitor_token:
+        session = ChatSession.objects.filter(visitor_token=data.visitor_token).first()
+        if session:
+            return {
+                "visitor_token": session.visitor_token,
+                "access_token": generate_new_token(session.id)
+            }
+
     visitor_token, access_token = create_room_session(site=data.site)
-    return JsonResponse({
-        'visitor_token': visitor_token, 
-        'access_token': access_token  
-    })
+    return {
+        "visitor_token": visitor_token,
+        "access_token": access_token
+    }
     
     
 @router.get("/get-sessions", auth=AuthBearer(), response=List[SessionsListSchema])
 def get_chat_session(request):
     sessions = ChatSession.objects.all()
     return sessions
+
 
 
 
