@@ -3,16 +3,30 @@ from datetime import datetime, timedelta, timezone
 from django.conf import settings
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import User
-from ninja import NinjaAPI, Schema
+from ninja import Schema
 from ninja.security import HttpBearer
 from ninja.errors import HttpError
 from ninja import Router
-from django.http import JsonResponse
+from typing import Optional
+from .models import BlacklistedToken
 
 router = Router(tags=['Auth'])
 
+
+def create_jwt_token(user_id: int) -> str:
+    expiration = datetime.now(timezone.utc) + timedelta(days=5)
+    payload = {
+        "user_id": user_id,
+        "exp": expiration
+    }
+    token = jwt.encode(payload, settings.SECRET_KEY, algorithm="HS256")
+    return token
+
+
 class AuthBearer(HttpBearer):
     def authenticate(self, request, token):
+        if BlacklistedToken.objects.filter(token=token).exists():
+            raise HttpError(401, "Token has been revoked")
         try:
             payload = jwt.decode(
                 token, 
@@ -38,20 +52,14 @@ class TokenSchema(Schema):
     token_type: str = "bearer"
     
 class UserSchema(Schema):
-    id: int
     username: str
-    last_name: str
     first_name: str
+    last_name: str
     email: str
-    
-def create_jwt_token(user_id: int) -> str:
-    expiration = datetime.now(timezone.utc) + timedelta(days=5)
-    payload = {
-        "user_id": user_id,
-        "exp": expiration
-    }
-    token = jwt.encode(payload, settings.SECRET_KEY, algorithm="HS256")
-    return token
+    phone_number: Optional[str] = None
+    company: Optional[str] = None
+    avatar: Optional[str] = None
+
 
 @router.post("/login", response=TokenSchema, auth=None)
 def login(request, data: LoginSchema):
@@ -64,15 +72,21 @@ def login(request, data: LoginSchema):
     token = create_jwt_token(user.id)
     return {"api_key": token}
 
-@router.get("/me", response=UserSchema, auth=AuthBearer())
+@router.get("/profile", response=UserSchema, auth=AuthBearer())
 def get_current_user(request):
     user = User.objects.select_related("profile").get(id=request.auth.id)
-    return JsonResponse(
-        {
-            "id": user.id,
-            "username": user.username,
-            "last_name": user.profile.last_name,
-            "first_name": user.profile.first_name,
-            "email": user.email
-        }
-    )
+    return {
+        "username": user.username,
+        "first_name": user.profile.first_name,
+        "last_name": user.profile.last_name,
+        "email": user.email,
+        "phone_number": user.profile.phone_number,
+        "avatar": user.profile.avatar.url if user.profile.avatar else None,
+        "company": user.profile.company
+    }
+    
+@router.post("/logout", auth=AuthBearer())
+def logout(request):
+    token = request.headers.get("Authorization").split(" ")[1]
+    BlacklistedToken.objects.create(token=token)
+    return {"message": "Logged out successfully"}
