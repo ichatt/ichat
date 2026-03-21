@@ -12,6 +12,12 @@ from ninja import Body
 
 router = Router(tags=["Web Chat"])
 
+def get_client_ip(request):
+    x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
+    if x_forwarded_for:
+        return x_forwarded_for.split(',')[0].strip()
+    return request.META.get('REMOTE_ADDR', 'unknown')
+
 class SessionsListSchema(Schema):
     id: Optional[UUID]
     visitor_name: Optional[str]
@@ -40,7 +46,8 @@ def create_chat_session(request, data: ChatSessionSchemaIn = Body(None)):
                 "access_token": generate_new_token(session.id)
             }
 
-    visitor_token, access_token = create_room_session(site=data.site)
+    visitor_token, access_token = create_room_session(site=data.site, 
+                                                      visitor_ip=get_client_ip(request))
     return {
         "visitor_token": visitor_token,
         "access_token": access_token
