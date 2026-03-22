@@ -9,6 +9,7 @@ from .auth import create_room_session, generate_new_token
 from datetime import datetime
 from uuid import UUID
 from ninja import Body
+from django.db.models import OuterRef, Subquery
 
 router = Router(tags=["Web Chat"])
 
@@ -23,6 +24,7 @@ class SessionsListSchema(Schema):
     visitor_name: Optional[str]
     visitor_email: Optional[str]
     visitor_ip: Optional[str]
+    last_message: str
     site: str
     status: str
     created_at: datetime
@@ -47,16 +49,20 @@ def create_chat_session(request, data: ChatSessionSchemaIn = Body(None)):
             }
 
     visitor_token, access_token = create_room_session(site=data.site, 
-                                                      visitor_ip=get_client_ip(request))
+                                            visitor_ip=get_client_ip(request))
     return {
         "visitor_token": visitor_token,
         "access_token": access_token
     }
     
-    
 @router.get("/get-sessions", auth=AuthBearer(), response=List[SessionsListSchema])
 def get_chat_session(request):
-    sessions = ChatSession.objects.all()
+    last_message_subquery = Message.objects.filter(
+        room=OuterRef("id")
+    ).order_by("-created_at").values("content")[:1]
+    sessions = ChatSession.objects.annotate(
+        last_message=Subquery(last_message_subquery)
+    )
     return sessions
 
 
@@ -87,10 +93,6 @@ def get_chat_session(request):
 #     Message.objects.create(session=session, sender=data.sender, content=data.message)
 #     return JsonResponse({"status": "success", "message": "Admin message sent successfully."})
 
-# @router.get("/get-chat-sessions", auth=None, response=List[ChatSessionSchema])
-# def get_chat_sessions(request):
-#     sessions = ChatSession.objects.all()
-#     return sessions
     
 # @router.get("/get-messgae/{visitor_id}", auth=None, response=MessageScheme)
 # def get_message(request, visitor_id):
