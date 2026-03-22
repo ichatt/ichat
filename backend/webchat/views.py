@@ -1,7 +1,4 @@
 from .models import ChatSession, Message
-from channels.layers import get_channel_layer
-from asgiref.sync import async_to_sync
-from django.http import JsonResponse
 from ninja import Router, Schema
 from typing import List, Optional
 from accounts.api import AuthBearer
@@ -10,6 +7,9 @@ from datetime import datetime
 from uuid import UUID
 from ninja import Body
 from django.db.models import OuterRef, Subquery
+from django.shortcuts import get_object_or_404
+from channels.layers import get_channel_layer
+from asgiref.sync import async_to_sync
 
 router = Router(tags=["Web Chat"])
 
@@ -64,6 +64,28 @@ def get_chat_session(request):
         last_message=Subquery(last_message_subquery)
     )
     return sessions
+
+@router.post("/chat-sessions/{session_id}/close", auth=AuthBearer())
+def close_chat_session(request, session_id: str):
+    session = get_object_or_404(ChatSession, id=session_id)
+    
+    if session.status == "closed":
+        return {"detail": "Session already closed"}
+    
+    session.status = "closed"
+    session.save(update_fields=["status"])
+    
+    channel_layer = get_channel_layer()
+    async_to_sync(channel_layer.group_send)(
+        f"chat_{session.id}",
+        {
+            "type": "chat_closed",
+            "session_id": str(session.id),
+        }
+    )
+    
+    return {"detail": "Chat session closed successfully"}
+
 
 
 

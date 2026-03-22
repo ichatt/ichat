@@ -1,7 +1,6 @@
 import json
 from channels.generic.websocket import AsyncWebsocketConsumer
 from .models import ChatSession, Message
-from channels.layers import get_channel_layer
 from channels.db import database_sync_to_async
 from django.contrib.auth import get_user_model
 from .auth import verify_visitor_access, get_admin_user_from_jwt
@@ -18,12 +17,21 @@ class BaseChatConsumer(AsyncWebsocketConsumer):
         )
         await self.accept()
         
+    async def chat_closed(self, event):
+        await self.send(json.dumps({
+            "type": "closed",
+            "session_id": event["session_id"]
+        }))
+        await self.close(code=4004)
+            
     async def disconnect(self, close_code):
         if hasattr(self, 'room_group_name'):
             await self.channel_layer.group_discard(
                 self.room_group_name,
                 self.channel_name
             )
+        if close_code == 4004:
+            pass
             
     async def receive(self, text_data):
         data = json.loads(text_data)
