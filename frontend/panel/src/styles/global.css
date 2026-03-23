@@ -1,4 +1,9 @@
 @import "tailwindcss";
+
+/* css api varient */
+/* Tell Tailwind v4 to activate `dark:` styles when the `.dark` class exists on <html> */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @font-face {
   font-family: sahel;
   src: url('./../assets/fonts/fonts/Sahel-Black.ttf');

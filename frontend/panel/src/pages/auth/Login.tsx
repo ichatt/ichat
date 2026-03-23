@@ -1,61 +1,3 @@
-// import { useState } from "react"
-// import Input from "../../components/ui/Input"
-
-// interface LoginForm {
-//   email: string
-//   password: string
-// }
-
-// export default function Login() {
-
-//   const [form, setForm] = useState<LoginForm>({
-//     email: "",
-//     password: ""
-//   })
-
-//   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-//     const { name, value } = e.target
-
-//     setForm({
-//       ...form,
-//       [name]: value
-//     })
-//   }
-
-//   return (
-//     <div className="glass w-[380px] p-10 rounded-2xl shadow-2xl">
-
-//       <h2 className="text-2xl font-bold text-center mb-6">
-//         Login
-//       </h2>
-
-//       <div className="space-y-5">
-
-//         <Input
-//           label="Email"
-//           name="email"
-//           type="email"
-//           placeholder="Enter your email"
-//           value={form.email}
-//           onChange={handleChange}
-//         />
-
-//         <Input
-//           label="Password"
-//           name="password"
-//           type="password"
-//           placeholder="Enter your password"
-//           value={form.password}
-//           onChange={handleChange}
-//         />
-
-//       </div>
-
-//     </div>
-//   )
-// }
-
-// pages/auth/Login.tsx
 import { useState } from "react"
 import { motion } from "framer-motion"
 import Input from "../../components/ui/Input"
@@ -135,7 +77,7 @@ export default function Login() {
           />
           <div className="flex justify-start mt-2">
             <a href="#" className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors">
-              رمز عبور رافراموش کردید?
+              رمز عبور رافراموش کردید؟
             </a>
           </div>
         </motion.div>
