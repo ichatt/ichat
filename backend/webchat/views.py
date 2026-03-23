@@ -31,7 +31,9 @@ class SessionsListSchema(Schema):
 
 class ChatSessionSchemaIn(Schema):
     visitor_token: Optional[str] = None
-    site: str = "leca.ir"
+    name: Optional[str] = None
+    email: Optional[str] = None
+    site: str
 
 class ChatSessionSchemaOut(Schema):
     visitor_token: str
@@ -49,7 +51,9 @@ def create_chat_session(request, data: ChatSessionSchemaIn = Body(None)):
             }
 
     visitor_token, access_token = create_room_session(site=data.site, 
-                                            visitor_ip=get_client_ip(request))
+                                            visitor_ip=get_client_ip(request),
+                                            visitor_name=data.name,
+                                            visitor_email=data.email)
     return {
         "visitor_token": visitor_token,
         "access_token": access_token
