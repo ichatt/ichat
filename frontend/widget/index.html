@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Document</title>
+</head>
+
+<body>
+    <script type="module">
+        import ChatWidget from './ChatWidget.js';
+        new ChatWidget({
+            wsUrl: 'ws://192.168.61.180:8000/ws/chat/visitor/',
+            userType: 'visitor',
+            title: 'پشتیبانی آنلاین',
+            subtitle: 'پاسخگوی سوالات شما هستیم',
+            primaryColor: '#7700ccff'
+        });
+    </script>
+</body>
+</html>

@@ -17,7 +17,7 @@ http.interceptors.response.use(
   (res) => res,
   (error) => {
     if (error.response?.status === 401) {
-      localStorage.removeItem("api_token");
+      localStorage.removeItem("api_key");
     }
     return Promise.reject(error);
   }
