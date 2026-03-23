@@ -12,7 +12,6 @@ from .models import BlacklistedToken
 
 router = Router(tags=['Auth'])
 
-
 def create_jwt_token(user_id: int) -> str:
     expiration = datetime.now(timezone.utc) + timedelta(days=5)
     payload = {
@@ -69,6 +68,8 @@ def login(request, data: LoginSchema):
     if not user.is_active:
         raise HttpError(403, "User account is disabled")
     
+    user.profile.status = "online"
+    user.profile.save(update_fields=["status"])
     token = create_jwt_token(user.id)
     return {"api_key": token}
 
@@ -88,5 +89,8 @@ def get_current_user(request):
 @router.post("/logout", auth=AuthBearer())
 def logout(request):
     token = request.headers.get("Authorization").split(" ")[1]
+    user = User.objects.select_related("profile").get(id=request.auth.id)
+    user.profile.status = "offline"
+    user.profile.save(update_fields=["status"])
     BlacklistedToken.objects.create(token=token)
     return {"message": "Logged out successfully"}
