@@ -43,13 +43,13 @@ export default function Login() {
       variants={containerVariants}
       initial="hidden"
       animate="visible"
-      className="w-full bg-white/40 dark:bg-slate-900/40 backdrop-blur-xl p-8 sm:p-10 rounded-[2rem] shadow-2xl shadow-indigo-500/10 border border-white/50 dark:border-slate-700/50"
+      className="w-full bg-white/40 dark:bg-slate-900/40 backdrop-blur-xl p-8 sm:p-10 rounded-[2rem] shadow-2xl shadow-indigo-500/20 border border-white/50 dark:border-slate-700/50"
     >
       <motion.div variants={itemVariants} className="text-center mb-10">
         <h2 className="text-3xl font-extrabold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent mb-2">
           خوش آمدید
         </h2>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
+        <p className="text-sm text-slate-500 dark:text-slate-400 ">
           اطلاعات کاربری خود را وارد کنید
         </p>
       </motion.div>

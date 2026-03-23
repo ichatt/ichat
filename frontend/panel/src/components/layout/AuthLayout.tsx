@@ -3,7 +3,7 @@ import ThemeToggle from "../ui/ThemeToggle"
 
 export default function AuthLayout() {
   return (
-    <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-slate-50 dark:bg-[#0b1120] transition-colors duration-500">
+    <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-[oklch(0.89 0 0)] dark:bg-[#0b1120] transition-colors duration-500">
      
       {/* change theme btn */}
       <div className="absolute top-6 right-6 z-50">

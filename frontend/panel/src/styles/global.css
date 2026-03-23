@@ -9,6 +9,11 @@
   src: url('./../assets/fonts/fonts/Sahel-Black.ttf');
 }
 
+@font-face {
+  font-family: isans;
+  src: url('./../assets/fonts/fonts/IRANsans/IRANSansWeb.ttf');
+}
+
 *{
   font-family: sahel;
   direction: rtl
@@ -25,6 +30,11 @@
   .dark .glass {
     background: rgba(0, 0, 0, 0.25);
     border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  input {
+    font-family: 'isans' !important;
+    font-size: 15px;
   }
 }
 
