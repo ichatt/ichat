@@ -3,7 +3,7 @@ import ThemeToggle from "../../components/ui/ThemeToggle"
 
 export default function MainLayout() {
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen  min-h-screen overflow-hidden bg-[oklch(0.89 0 0)] dark:bg-[#0b1120] transition-colors duration-500">
 
       <header className="p-4 flex justify-end">
         <ThemeToggle />

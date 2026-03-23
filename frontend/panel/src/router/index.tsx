@@ -1,9 +1,8 @@
-import { createBrowserRouter } from "react-router-dom"
-
-import MainLayout from "../components/layout/MainLayout"
-import AuthLayout from "../components/layout/AuthLayout"
-
-import Login from "../pages/auth/Login"
+import { createBrowserRouter } from "react-router-dom";
+import MainLayout from "../components/layout/MainLayout";
+import AuthLayout from "../components/layout/AuthLayout";
+import Login from "../pages/auth/Login";
+import AdminChatList from "../pages/admin/AdminChatList";
 
 export const router = createBrowserRouter([
   {
@@ -11,9 +10,9 @@ export const router = createBrowserRouter([
     children: [
       {
         path: "/login",
-        element: <Login />
-      }
-    ]
+        element: <Login />,
+      },
+    ],
   },
   {
     path: "/",
@@ -21,8 +20,9 @@ export const router = createBrowserRouter([
     children: [
       {
         path: "dashboard",
-        element: <div>Dashboard</div>
-      }
-    ]
-  }
-])
+        element: <div>Dashboard</div>,
+      },
+      { path: "admin/chats", element: <AdminChatList /> },
+    ],
+  },
+]);
