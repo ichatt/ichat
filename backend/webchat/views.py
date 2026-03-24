@@ -10,6 +10,7 @@ from django.db.models import OuterRef, Subquery
 from django.shortcuts import get_object_or_404
 from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync
+from django.http import JsonResponse
 
 router = Router(tags=["Web Chat"])
 
@@ -24,7 +25,7 @@ class SessionsListSchema(Schema):
     visitor_name: Optional[str]
     visitor_email: Optional[str]
     visitor_ip: Optional[str]
-    last_message: str
+    last_message: Optional[str] = None
     site: str
     status: str
     created_at: datetime
@@ -89,6 +90,13 @@ def close_chat_session(request, session_id: str):
     )
     
     return {"detail": "Chat session closed successfully"}
+
+@router.get("/get-sessions/{session_id}/", auth=AuthBearer())
+def get_session_messages(request, session_id: str):
+    messages = Message.objects.filter(room=session_id).order_by('created_at').values(
+        'id', 'sender_type', 'content', 'created_at'
+    )
+    return {'messages': list(messages)}
 
 
 
