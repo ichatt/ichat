@@ -9,7 +9,7 @@ interface ChatSession {
   visitor_name: string;
   visitor_email: string;
   visitor_ip: string;
-  status: "pending" | "active" | "closed";
+  status: "waiting" | "active" | "closed";
   last_message?: string;
   site: string;
   created_at: string;
@@ -18,18 +18,18 @@ interface ChatSession {
 interface Message {
   id: string;
   text: string;
-  sender_type: "admin" | "user";
+  sender_type: "admin" | "visitor";
   timestamp: string;
 }
 
 const tabs = [
-  { id: "pending", label: "در انتظار", color: "bg-amber-500" },
+  { id: "waiting", label: "در انتظار", color: "bg-amber-500" },
   { id: "active", label: "در حال گفتگو", color: "bg-emerald-500" }, 
   { id: "closed", label: "بسته شده", color: "bg-slate-500" },
 ];
 
 export default function AdminChatList() {
-  const [activeTab, setActiveTab] = useState<"pending" | "active" | "closed">(
+  const [activeTab, setActiveTab] = useState<"waiting" | "active" | "closed">(
     "active",
   );
   const [allChats, setAllChats] = useState<ChatSession[]>([]);
@@ -98,18 +98,20 @@ export default function AdminChatList() {
       ws.current.onmessage = (event) => {
         try {
           const data = JSON.parse(event.data);
-          setMessages((prev) => [
-            ...prev,
-            {
-              id: Date.now().toString(),
-              text: data.message || data.text,
-              sender_type: data.sender_type === "admin" ? "admin" : "user",
-              timestamp: new Date().toLocaleTimeString("fa-IR", {
-                hour: "2-digit",
-                minute: "2-digit",
-              }),
-            },
-          ]);
+          console.log(data);
+          
+          // setMessages((prev) => [
+          //   ...prev,
+          //   {
+          //     id: Date.now().toString(),
+          //     text: data.message || data.text,
+          //     sender_type: data.sender_type === "admin" ? "admin" : "visitor",
+          //     timestamp: new Date().toLocaleTimeString("fa-IR", {
+          //       hour: "2-digit",
+          //       minute: "2-digit",
+          //     }),
+          //   },
+          // ]);
         } catch (err) {
           console.error("Error parsing message", err);
         }
@@ -139,6 +141,7 @@ export default function AdminChatList() {
       message: inputValue,
       sender_type: "admin",
     };
+console.log(messagePayload);
 
     ws.current.send(JSON.stringify(messagePayload));
 
