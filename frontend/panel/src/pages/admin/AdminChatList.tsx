@@ -341,7 +341,7 @@ console.log(messagePayload);
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 placeholder="پیام خود را بنویسید..."
-                className="flex-1 bg-white/50 dark:bg-slate-800/50 border border-white/30 dark:border-slate-700 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-800 dark:text-slate-200"
+                className="flex-1 bg-white/50 basis-[90%] dark:bg-slate-800/50 border border-white/30 dark:border-slate-700 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-800 dark:text-slate-200"
               />
               <Button type="submit" disabled={!inputValue.trim()}>
                 ارسال

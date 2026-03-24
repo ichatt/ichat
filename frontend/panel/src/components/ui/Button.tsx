@@ -15,7 +15,7 @@ export default function Button({ children, isLoading, ...props }: ButtonProps) {
       {...props}
     >
       {/* shine effect*/}
-      <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent group-hover:animate-[shimmer_1.5s_infinite]"></div>
+      <div className={`absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent group-hover:animate-[shimmer_1.5s_infinite]`}></div>
       
       <span className="relative z-10 flex items-center justify-center gap-2">
         {isLoading ? (
