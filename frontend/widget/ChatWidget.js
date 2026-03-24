@@ -114,7 +114,7 @@ export default class ChatWidget {
                transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
                overflow: hidden;
                z-index: 100;
-               top: 0.9rem;
+               bottom: 4rem;
                right: 1rem;
             }
             .cw-window.cw-active {
