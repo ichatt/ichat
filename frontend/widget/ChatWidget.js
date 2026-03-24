@@ -5,7 +5,7 @@ export default class ChatWidget {
     title = "پشتیبانی آنلاین",
     subtitle = "پاسخگوی سوالات شما هستیم",
     primaryColor = "#7700ccff",
-    apiUrl = "http://192.168.61.180:8000/api/v1/chat/sessions" 
+    apiUrl = "http://localhost:8000/api/v1/chat/sessions" 
   }) {
     this.wsUrl = wsUrl;
     this.apiUrl = apiUrl;

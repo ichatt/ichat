@@ -448,24 +448,16 @@ const tabs = [
 ];
 
 export default function AdminChatList() {
-  const [activeTab, setActiveTab] = useState<"waiting" | "active" | "closed">(
-    "active",
-  );
+  const [activeTab, setActiveTab] = useState<"waiting" | "active" | "closed">("active");
   const [allChats, setAllChats] = useState<ChatSession[]>([]);
   const [loading, setLoading] = useState(false);
-  const [alert, setAlert] = useState({
-    show: false,
-    message: "",
-    type: "info",
-  });
-
+  const [alert, setAlert] = useState({ show: false, message: "", type: "info" });
   const [selectedChat, setSelectedChat] = useState<ChatSession | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState("");
 
   const ws = useRef<WebSocket | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-
   const selectedChatIdRef = useRef<string | null>(null);
 
   const containerVariants = {
@@ -479,7 +471,7 @@ export default function AdminChatList() {
   };
 
   useEffect(() => {
-    selectedChatIdRef.current = selectedChat ? selectedChat.id : null;
+    selectedChatIdRef.current = selectedChat?.id || null;
   }, [selectedChat]);
 
   useEffect(() => {
@@ -488,279 +480,149 @@ export default function AdminChatList() {
     return () => clearInterval(interval);
   }, []);
 
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
+
+  useEffect(() => {
+    if (!selectedChat) {
+      setMessages([]);
+      if (ws.current) ws.current.close();
+      return;
+    }
+
+    setAllChats((prev) => prev.map((c) => (c.id === selectedChat.id ? { ...c, has_new: false } : c)));
+
+    const unreadStatus = JSON.parse(localStorage.getItem("unread_chats") || "{}");
+    unreadStatus[selectedChat.id] = false;
+    localStorage.setItem("unread_chats", JSON.stringify(unreadStatus));
+
+    const fetchMessages = async () => {
+      try {
+        const res = await http.get(`chat/get-sessions/${selectedChat.id}/`);
+        if (res.data && res.data.messages) {
+          const formattedMessages = res.data.messages.map((m: any) => ({
+            id: m.id.toString(),
+            text: m.content,
+            sender_type: m.sender_type,
+            timestamp: new Date(m.created_at).toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" })
+          }));
+          setMessages(formattedMessages);
+        }
+      } catch (error) {}
+    };
+
+    fetchMessages();
+
+    const apiKey = localStorage.getItem("api_key") || "";
+    const wsUrl = `ws://localhost:8000/ws/chat/admin/${selectedChat.id}/${apiKey}/`;
+    ws.current = new WebSocket(wsUrl);
+
+    ws.current.onmessage = (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        if (data.sender_type === "admin") return;
+
+        const newMsg: Message = {
+          id: Date.now().toString(),
+          text: data.message || data.text,
+          sender_type: "visitor",
+          timestamp: new Date().toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" }),
+        };
+
+        setMessages((prev) => [...prev, newMsg]);
+      } catch (err) {}
+    };
+
+    return () => {
+      if (ws.current) ws.current.close();
+    };
+  }, [selectedChat]);
+
   const fetchChats = async (showLoading = false) => {
     try {
       if (showLoading) setLoading(true);
       const res = await http.get(`/chat/get-sessions`);
 
-      const unreadStatus = JSON.parse(
-        localStorage.getItem("unread_chats") || "{}",
-      );
-      const savedLastMessages = JSON.parse(
-        localStorage.getItem("last_messages") || "{}",
-      );
+      const unreadStatus = JSON.parse(localStorage.getItem("unread_chats") || "{}");
+      const savedLastMessages = JSON.parse(localStorage.getItem("last_messages") || "{}");
+      
+      const processedChats = res.data.map((chat: ChatSession) => {
+        const isNewMessage = savedLastMessages[chat.id] !== chat.last_message;
+        let hasNew = unreadStatus[chat.id] || false;
 
-      setAllChats((prevChats) => {
-        return res.data.map((chat: ChatSession) => {
-          const isNewMessage = savedLastMessages[chat.id] !== chat.last_message;
-          let hasNew = unreadStatus[chat.id] || false;
-
-          if (isNewMessage) {
-            if (selectedChatIdRef.current !== chat.id) {
-              hasNew = true;
-            }
-
-            if (chat.last_message) {
-              const chatKey = `chat_${chat.id}`;
-              const existingHistory = JSON.parse(
-                localStorage.getItem(chatKey) || "[]",
-              );
-
-              const lastInHistory = existingHistory[existingHistory.length - 1];
-              if (!lastInHistory || lastInHistory.text !== chat.last_message) {
-                const newMsgObj = {
-                  id:
-                    Date.now().toString() +
-                    Math.random().toString(36).substr(2, 5),
-                  text: chat.last_message,
-                  sender_type: "visitor",
-                  timestamp: new Date().toLocaleTimeString("fa-IR", {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  }),
-                };
-
-                existingHistory.push(newMsgObj);
-                localStorage.setItem(chatKey, JSON.stringify(existingHistory));
-
-                if (selectedChatIdRef.current === chat.id) {
-                  setMessages([...existingHistory]);
-                }
-              }
-            }
+        if (isNewMessage) {
+          if (selectedChatIdRef.current !== chat.id) {
+            hasNew = true;
           }
+        }
 
-          if (selectedChatIdRef.current === chat.id) {
-            hasNew = false;
-          }
+        if (selectedChatIdRef.current === chat.id) {
+          hasNew = false;
+        }
 
-          savedLastMessages[chat.id] = chat.last_message;
-          unreadStatus[chat.id] = hasNew;
+        savedLastMessages[chat.id] = chat.last_message;
+        unreadStatus[chat.id] = hasNew;
 
-          return { ...chat, has_new: hasNew };
-        });
+        return { ...chat, has_new: hasNew };
       });
 
       localStorage.setItem("last_messages", JSON.stringify(savedLastMessages));
       localStorage.setItem("unread_chats", JSON.stringify(unreadStatus));
-    } catch (error: any) {
-      if (showLoading) {
-        setAlert({
-          show: true,
-          message: "خطا در دریافت لیست گفتگوها",
-          type: "error",
+      
+      setAllChats((prevChats) => {
+        return processedChats.map((newChat: ChatSession) => {
+          const oldChat = prevChats.find(c => c.id === newChat.id);
+          if (oldChat && oldChat.status === "active" && newChat.status === "waiting") {
+            return { ...newChat, status: "active" };
+          }
+          return newChat;
         });
+      });
+      
+    } catch (error) {
+      if (showLoading) {
+        setAlert({ show: true, message: "خطا در دریافت لیست گفتگوها", type: "error" });
       }
     } finally {
       if (showLoading) setLoading(false);
     }
   };
 
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
-
-  useEffect(() => {
-    if (selectedChat) {
-      setAllChats((prev) =>
-        prev.map((c) =>
-          c.id === selectedChat.id ? { ...c, has_new: false } : c,
-        ),
-      );
-
-      const unreadStatus = JSON.parse(
-        localStorage.getItem("unread_chats") || "{}",
-      );
-      unreadStatus[selectedChat.id] = false;
-      localStorage.setItem("unread_chats", JSON.stringify(unreadStatus));
-
-      let cachedMessages = JSON.parse(
-        localStorage.getItem(`chat_${selectedChat.id}`) || "[]",
-      );
-
-      if (cachedMessages.length === 0 && selectedChat.last_message) {
-        const initialMsg = {
-          id: Date.now().toString(),
-          text: selectedChat.last_message,
-          sender_type: "visitor",
-          timestamp: new Date().toLocaleTimeString("fa-IR", {
-            hour: "2-digit",
-            minute: "2-digit",
-          }),
-        };
-        cachedMessages = [initialMsg];
-        localStorage.setItem(
-          `chat_${selectedChat.id}`,
-          JSON.stringify(cachedMessages),
-        );
-      }
-
-      setMessages(cachedMessages);
-
-      const apiKey = localStorage.getItem("api_key") || "";
-      const wsUrl = `ws://192.168.61.180:8000/ws/chat/admin/${selectedChat.id}/${apiKey}/`;
-      ws.current = new WebSocket(wsUrl);
-
-      ws.current.onmessage = (event) => {
-        try {
-          const data = JSON.parse(event.data);
-
-          if (data.sender_type === "admin") return;
-
-          const newMsg: Message = {
-            id: Date.now().toString(),
-            text: data.message || data.text,
-            sender_type: "visitor",
-            timestamp: new Date().toLocaleTimeString("fa-IR", {
-              hour: "2-digit",
-              minute: "2-digit",
-            }),
-          };
-
-          setMessages((prev) => {
-            const updated = [...prev, newMsg];
-            localStorage.setItem(
-              `chat_${selectedChat.id}`,
-              JSON.stringify(updated),
-            );
-            return updated;
-          });
-        } catch (err) {
-          console.error("Error parsing message", err);
-        }
-      };
-
-      return () => {
-        if (ws.current) ws.current.close();
-      };
-    } else {
-      setMessages([]);
-    }
-  }, [selectedChat]);
-
   const closeChatSession = async () => {
     if (!selectedChat) return;
-
     try {
       await http.post(`/chat/chat-sessions/${selectedChat.id}/close`);
-
-      setAlert({
-        show: true,
-        message: "گفتگو با موفقیت بسته شد.",
-        type: "success",
-      });
-
-      // setAllChats((prev) =>
-      //   prev.map((c) =>
-      //     c.id === selectedChat.id ? { ...c, status: "closed" } : c,
-      //   ),
-      // );
-
+      setAlert({ show: true, message: "گفتگو با موفقیت بسته شد.", type: "success" });
       setSelectedChat((prev) => (prev ? { ...prev, status: "closed" } : null));
+      setAllChats((prev) => prev.map((c) => (c.id === selectedChat.id ? { ...c, status: "closed" } : c)));
     } catch (error) {
-      console.error("Error closing chat:", error);
-      setAlert({
-        show: true,
-        message: "خطا در بستن گفتگو، لطفاً دوباره تلاش کنید.",
-        type: "error",
-      });
+      setAlert({ show: true, message: "خطا در بستن گفتگو، لطفاً دوباره تلاش کنید.", type: "error" });
     }
   };
 
-  // const sendMessage = (e: React.FormEvent) => {
-  //   e.preventDefault();
-  //   if (!inputValue.trim() || !ws.current || selectedChat?.status === "closed") return;
-
-  //   const messagePayload = { message: inputValue, sender_type: "admin" };
-  //   ws.current.send(JSON.stringify(messagePayload));
-
-  //   const newAdminMsg: Message = {
-  //     id: Date.now().toString(),
-  //     text: inputValue,
-  //     sender_type: "admin",
-  //     timestamp: new Date().toLocaleTimeString("fa-IR", {
-  //       hour: "2-digit",
-  //       minute: "2-digit",
-  //     }),
-  //   };
-
-  //   setMessages((prev) => {
-  //     const updated = [...prev, newAdminMsg];
-  //     localStorage.setItem(`chat_${selectedChat!.id}`, JSON.stringify(updated));
-  //     return updated;
-  //   });
-
-  //   setInputValue("");
-  // };
-
   const sendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!inputValue.trim() || !ws.current || selectedChat?.status === "closed") return;
 
-    if (!inputValue.trim() || !ws.current || selectedChat?.status === "closed")
-      return;
+    const currentMessage = inputValue;
+    setInputValue("");
 
-    //change state to active when admin send first message
-    if (selectedChat?.status === "waiting") {
-      try {
-        await http.post(`/chat/chat-sessions/${selectedChat.id}/activate`);  // تو رو به حضرت عباس درستش کن
-
-        setSelectedChat((prev) =>
-          prev ? { ...prev, status: "active" } : prev,
-        );
-
-        setAllChats((prev) =>
-          prev.map((c) =>
-            c.id === selectedChat.id ? { ...c, status: "active" } : c,
-          ),
-        );
-      } catch (err) {
-        console.error("Failed to activate chat", err);
-      }
-    }
-
-    if (selectedChat?.status === "waiting") {
-      const updatedChat = { ...selectedChat, status: "active" as const };
-
-      setSelectedChat(updatedChat);
-
-      setAllChats((prev) =>
-        prev.map((c) =>
-          c.id === updatedChat.id ? { ...c, status: "active" } : c,
-        ),
-      );
-    }
-
-    ws.current.send(
-      JSON.stringify({ message: inputValue, sender_type: "admin" }),
-    );
+    ws.current.send(JSON.stringify({ message: currentMessage, sender_type: "admin" }));
 
     const newAdminMsg: Message = {
       id: Date.now().toString(),
-      text: inputValue,
+      text: currentMessage,
       sender_type: "admin",
-      timestamp: new Date().toLocaleTimeString("fa-IR", {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
+      timestamp: new Date().toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" }),
     };
 
-    setMessages((prev) => {
-      const updated = [...prev, newAdminMsg];
-      localStorage.setItem(`chat_${selectedChat!.id}`, JSON.stringify(updated));
-      return updated;
-    });
+    setMessages((prev) => [...prev, newAdminMsg]);
 
-    setInputValue("");
+    if (selectedChat?.status === "waiting") {
+      setSelectedChat((prev) => (prev ? { ...prev, status: "active" } : prev));
+      setAllChats((prev) => prev.map((c) => (c.id === selectedChat.id ? { ...c, status: "active" } : c)));
+    }
   };
 
   const displayChats = allChats.filter((chat) => chat.status === activeTab);
@@ -832,18 +694,14 @@ export default function AdminChatList() {
                               className={`w-3 h-3 rounded-full ${tabs.find((t) => t.id === activeTab)?.color} shadow-lg shadow-current/50`}
                             />
                             <div>
-                              <h3
-                                className={`text-slate-800 dark:text-slate-200 ${chat.has_new ? "font-black" : "font-bold"}`}
-                              >
+                              <h3 className={`text-slate-800 dark:text-slate-200 ${chat.has_new ? "font-black" : "font-bold"}`}>
                                 {chat.visitor_name}
                               </h3>
                               <p className="text-xs text-slate-500 dark:text-slate-400">
                                 {chat.visitor_email}
                               </p>
                               {chat.last_message && (
-                                <p
-                                  className={`text-sm mt-1 truncate max-w-xs ${chat.has_new ? "text-indigo-800 dark:text-indigo-300 font-bold" : "text-slate-600 dark:text-slate-300"}`}
-                                >
+                                <p className={`text-sm mt-1 truncate max-w-xs ${chat.has_new ? "text-indigo-800 dark:text-indigo-300 font-bold" : "text-slate-600 dark:text-slate-300"}`}>
                                   {chat.last_message}
                                 </p>
                               )}
@@ -851,9 +709,7 @@ export default function AdminChatList() {
                           </div>
                           <div className="text-left flex flex-col items-end">
                             <p className="text-xs text-slate-400 mb-1">
-                              {new Date(chat.created_at).toLocaleDateString(
-                                "fa-IR",
-                              )}
+                              {new Date(chat.created_at).toLocaleDateString("fa-IR")}
                             </p>
                             {chat.has_new && (
                               <span className="w-2 h-2 rounded-full bg-indigo-500 mb-1"></span>
@@ -907,9 +763,7 @@ export default function AdminChatList() {
                     بستن گفتگو
                   </button>
                 )}
-                <div
-                  className={`px-3 py-1 rounded-full text-xs text-white ${tabs.find((t) => t.id === selectedChat.status)?.color}`}
-                >
+                <div className={`px-3 py-1 rounded-full text-xs text-white ${tabs.find((t) => t.id === selectedChat.status)?.color}`}>
                   {tabs.find((t) => t.id === selectedChat.status)?.label}
                 </div>
               </div>
@@ -957,9 +811,7 @@ export default function AdminChatList() {
               />
               <Button
                 type="submit"
-                disabled={
-                  !inputValue.trim() || selectedChat.status === "closed"
-                }
+                disabled={!inputValue.trim() || selectedChat.status === "closed"}
                 style={{ flexBasis: "20%" }}
               >
                 ارسال
