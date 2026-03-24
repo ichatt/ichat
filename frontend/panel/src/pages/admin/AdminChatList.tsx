@@ -712,7 +712,7 @@ export default function AdminChatList() {
     //change state to active when admin send first message
     if (selectedChat?.status === "waiting") {
       try {
-        await http.post(`/chat/chat-sessions/${selectedChat.id}/activate`);
+        await http.post(`/chat/chat-sessions/${selectedChat.id}/activate`);  // تو رو به حضرت عباس درستش کن
 
         setSelectedChat((prev) =>
           prev ? { ...prev, status: "active" } : prev,
