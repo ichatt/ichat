@@ -14,8 +14,13 @@
   src: url('./../assets/fonts/fonts/IRANsans/IRANSansWeb.ttf');
 }
 
+@font-face {
+  font-family: sahel2;
+  src: url('./../assets/fonts/fonts/Farsi-Digits/Sahel-Bold-FD.woff');
+}
+
 *{
-  font-family: sahel;
+  font-family: sahel2;
   direction: rtl
 }
 
