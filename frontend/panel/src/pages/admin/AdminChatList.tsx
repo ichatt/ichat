@@ -157,11 +157,12 @@ export default function AdminChatList() {
             timestamp: new Date().toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" }),
           };
 
-          setMessages((prev) => {
-             const updated = [...prev, newMsg];
-             localStorage.setItem(`chat_${selectedChat.id}`, JSON.stringify(updated));
-             return updated;
-          });
+          // setMessages((prev) => {
+          //    const updated = [...prev, newMsg];
+          //    localStorage.setItem(`chat_${selectedChat.id}`, JSON.stringify(updated));
+          //    return updated;
+          // });
+
         } catch (err) {
           console.error("Error parsing message", err);
         }
