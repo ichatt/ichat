@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState , useEffect} from "react";
 import { motion } from "framer-motion";
 import Input from "../../components/ui/Input";
 import Button from "../../components/ui/Button";
 import http from "../../services/http";
 import Alert from "../../components/ui/Alert";
+import { useNavigate } from "react-router-dom";
 
 interface LoginForm {
   username: string;
@@ -18,6 +19,16 @@ export default function Login() {
     type: "info",
     message: "",
   });
+
+  //if the user was login and went back to login page , he 'd go back to the chat .
+  useEffect(() => {
+    const token = localStorage.getItem("api_key");
+    if (token) {
+      navigate("/admin/chats");
+    }
+  }, []);
+
+  const navigate = useNavigate();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -43,6 +54,8 @@ export default function Login() {
         type: "success",
         message: "ورود با موفقیت انجام شد",
       });
+
+      navigate("/admin/chats");
 
       console.log("login success", res.data);
     } catch (error: any) {

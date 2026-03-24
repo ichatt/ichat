@@ -3,6 +3,7 @@ import MainLayout from "../components/layout/MainLayout";
 import AuthLayout from "../components/layout/AuthLayout";
 import Login from "../pages/auth/Login";
 import AdminChatList from "../pages/admin/AdminChatList";
+import ProtectedRoute from "./ProtectedRoute";
 
 export const router = createBrowserRouter([
   {
@@ -14,15 +15,24 @@ export const router = createBrowserRouter([
       },
     ],
   },
+
   {
-    path: "/",
-    element: <MainLayout />,
+    element: <ProtectedRoute />,
     children: [
       {
-        path: "dashboard",
-        element: <div>Dashboard</div>,
+        path: "/",
+        element: <MainLayout />,
+        children: [
+          {
+            path: "dashboard",
+            element: <div>Dashboard</div>,
+          },
+          {
+            path: "admin/chats",
+            element: <AdminChatList />,
+          },
+        ],
       },
-      { path: "admin/chats", element: <AdminChatList /> },
     ],
   },
 ]);

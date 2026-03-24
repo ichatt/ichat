@@ -30,10 +30,16 @@ const tabs = [
 ];
 
 export default function AdminChatList() {
-  const [activeTab, setActiveTab] = useState<"waiting" | "active" | "closed">("active");
+  const [activeTab, setActiveTab] = useState<"waiting" | "active" | "closed">(
+    "active",
+  );
   const [allChats, setAllChats] = useState<ChatSession[]>([]);
   const [loading, setLoading] = useState(false);
-  const [alert, setAlert] = useState({ show: false, message: "", type: "info" });
+  const [alert, setAlert] = useState({
+    show: false,
+    message: "",
+    type: "info",
+  });
 
   const [selectedChat, setSelectedChat] = useState<ChatSession | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -50,57 +56,83 @@ export default function AdminChatList() {
     hidden: { opacity: 0, x: -10 },
     visible: { opacity: 1, x: 0 },
   };
-
   useEffect(() => {
     fetchChats(true);
-    const interval = setInterval(() => {
-      fetchChats(false);
-    }, 5000);
+    const interval = setInterval(() => fetchChats(false), 5000);
     return () => clearInterval(interval);
-  }, [selectedChat]); 
+  }, []);
 
   const fetchChats = async (showLoading = false) => {
     try {
       if (showLoading) setLoading(true);
       const res = await http.get(`/chat/get-sessions`);
-      
-      const unreadStatus = JSON.parse(localStorage.getItem("unread_chats") || "{}");
-      const savedLastMessages = JSON.parse(localStorage.getItem("last_messages") || "{}");
+
+      const unreadStatus = JSON.parse(
+        localStorage.getItem("unread_chats") || "{}",
+      );
+      const savedLastMessages = JSON.parse(
+        localStorage.getItem("last_messages") || "{}",
+      );
 
       setAllChats((prevChats) => {
+        // return res.data.map((chat: ChatSession) => {
+        //   const isNewMessage = savedLastMessages[chat.id] !== chat.last_message;
+        //   let hasNew = chat.has_new || unreadStatus[chat.id] || false;
+
+        //   if (isNewMessage) {
+        //     if (selectedChat?.id !== chat.id) {
+        //       hasNew = true;
+        //     }
+
+        //     //add messages to localStorage
+        //     if (chat.last_message) {
+        //       const chatKey = `chat_${chat.id}`;
+        //       const existingHistory = JSON.parse(
+        //         localStorage.getItem(chatKey) || "[]",
+        //       );
+
+        //       // prevent repeat messages
+        //       const lastInHistory = existingHistory[existingHistory.length - 1];
+        //       if (!lastInHistory || lastInHistory.text !== chat.last_message) {
+        //         const newMsgObj = {
+        //           id:
+        //             Date.now().toString() +
+        //             Math.random().toString(36).substr(2, 5),
+        //           text: chat.last_message,
+        //           sender_type: "visitor",
+        //           timestamp: new Date().toLocaleTimeString("fa-IR", {
+        //             hour: "2-digit",
+        //             minute: "2-digit",
+        //           }),
+        //         };
+
+        //         existingHistory.push(newMsgObj);
+        //         localStorage.setItem(chatKey, JSON.stringify(existingHistory));
+
+        //         // if the admin is exactly the same , show the message on the screen .
+        //         if (selectedChat?.id === chat.id) {
+        //           setMessages(existingHistory);
+        //         }
+        //       }
+        //     }
+        //   }
+
+        //   savedLastMessages[chat.id] = chat.last_message;
+        //   unreadStatus[chat.id] = hasNew;
+
+        //   return { ...chat, has_new: hasNew };
+        // });
         return res.data.map((chat: ChatSession) => {
           const isNewMessage = savedLastMessages[chat.id] !== chat.last_message;
-          let hasNew = chat.has_new || unreadStatus[chat.id] || false;
 
-          if (isNewMessage) {
-            if (selectedChat?.id !== chat.id) {
-              hasNew = true;
-            }
+          let hasNew = unreadStatus[chat.id] || false;
 
-            //add messages to localStorage
-            if (chat.last_message) {
-              const chatKey = `chat_${chat.id}`;
-              const existingHistory = JSON.parse(localStorage.getItem(chatKey) || "[]");
-              
-              // prevent repeat messages
-              const lastInHistory = existingHistory[existingHistory.length - 1];
-              if (!lastInHistory || lastInHistory.text !== chat.last_message) {
-                const newMsgObj = {
-                  id: Date.now().toString() + Math.random().toString(36).substr(2, 5),
-                  text: chat.last_message,
-                  sender_type: "visitor", 
-                  timestamp: new Date().toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" }),
-                };
-                
-                existingHistory.push(newMsgObj);
-                localStorage.setItem(chatKey, JSON.stringify(existingHistory));
+          if (isNewMessage && selectedChat?.id !== chat.id) {
+            hasNew = true;
+          }
 
-                // if the admin is exactly the same , show the message on the screen .
-                if (selectedChat?.id === chat.id) {
-                  setMessages(existingHistory);
-                }
-              }
-            }
+          if (selectedChat?.id === chat.id) {
+            hasNew = false;
           }
 
           savedLastMessages[chat.id] = chat.last_message;
@@ -112,10 +144,13 @@ export default function AdminChatList() {
 
       localStorage.setItem("last_messages", JSON.stringify(savedLastMessages));
       localStorage.setItem("unread_chats", JSON.stringify(unreadStatus));
-
     } catch (error: any) {
       if (showLoading) {
-        setAlert({ show: true, message: "خطا در دریافت لیست گفتگوها", type: "error" });
+        setAlert({
+          show: true,
+          message: "خطا در دریافت لیست گفتگوها",
+          type: "error",
+        });
       }
     } finally {
       if (showLoading) setLoading(false);
@@ -129,8 +164,14 @@ export default function AdminChatList() {
   useEffect(() => {
     if (selectedChat) {
       //chat reading
-      setAllChats((prev) => prev.map(c => c.id === selectedChat.id ? { ...c, has_new: false } : c));
-      const unreadStatus = JSON.parse(localStorage.getItem("unread_chats") || "{}");
+      setAllChats((prev) =>
+        prev.map((c) =>
+          c.id === selectedChat.id ? { ...c, has_new: false } : c,
+        ),
+      );
+      const unreadStatus = JSON.parse(
+        localStorage.getItem("unread_chats") || "{}",
+      );
       unreadStatus[selectedChat.id] = false;
       localStorage.setItem("unread_chats", JSON.stringify(unreadStatus));
 
@@ -154,7 +195,10 @@ export default function AdminChatList() {
             id: Date.now().toString(),
             text: data.message || data.text,
             sender_type: data.sender_type === "admin" ? "admin" : "visitor",
-            timestamp: new Date().toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" }),
+            timestamp: new Date().toLocaleTimeString("fa-IR", {
+              hour: "2-digit",
+              minute: "2-digit",
+            }),
           };
 
           // setMessages((prev) => {
@@ -162,7 +206,6 @@ export default function AdminChatList() {
           //    localStorage.setItem(`chat_${selectedChat.id}`, JSON.stringify(updated));
           //    return updated;
           // });
-
         } catch (err) {
           console.error("Error parsing message", err);
         }
@@ -187,7 +230,10 @@ export default function AdminChatList() {
       id: Date.now().toString(),
       text: inputValue,
       sender_type: "admin",
-      timestamp: new Date().toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" }),
+      timestamp: new Date().toLocaleTimeString("fa-IR", {
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
     };
 
     setMessages((prev) => {
@@ -264,16 +310,22 @@ export default function AdminChatList() {
                           }`}
                         >
                           <div className="flex items-center gap-4">
-                            <div className={`w-3 h-3 rounded-full ${tabs.find((t) => t.id === activeTab)?.color} shadow-lg shadow-current/50`} />
+                            <div
+                              className={`w-3 h-3 rounded-full ${tabs.find((t) => t.id === activeTab)?.color} shadow-lg shadow-current/50`}
+                            />
                             <div>
-                              <h3 className={`text-slate-800 dark:text-slate-200 ${chat.has_new ? "font-black" : "font-bold"}`}>
+                              <h3
+                                className={`text-slate-800 dark:text-slate-200 ${chat.has_new ? "font-black" : "font-bold"}`}
+                              >
                                 {chat.visitor_name}
                               </h3>
                               <p className="text-xs text-slate-500 dark:text-slate-400">
                                 {chat.visitor_email}
                               </p>
                               {chat.last_message && (
-                                <p className={`text-sm mt-1 truncate max-w-xs ${chat.has_new ? "text-indigo-800 dark:text-indigo-300 font-bold" : "text-slate-600 dark:text-slate-300"}`}>
+                                <p
+                                  className={`text-sm mt-1 truncate max-w-xs ${chat.has_new ? "text-indigo-800 dark:text-indigo-300 font-bold" : "text-slate-600 dark:text-slate-300"}`}
+                                >
                                   {chat.last_message}
                                 </p>
                               )}
@@ -281,9 +333,13 @@ export default function AdminChatList() {
                           </div>
                           <div className="text-left flex flex-col items-end">
                             <p className="text-xs text-slate-400 mb-1">
-                              {new Date(chat.created_at).toLocaleDateString("fa-IR")}
+                              {new Date(chat.created_at).toLocaleDateString(
+                                "fa-IR",
+                              )}
                             </p>
-                            {chat.has_new && <span className="w-2 h-2 rounded-full bg-indigo-500 mb-1"></span>}
+                            {chat.has_new && (
+                              <span className="w-2 h-2 rounded-full bg-indigo-500 mb-1"></span>
+                            )}
                             <span className="text-xs font-medium text-indigo-600 dark:text-indigo-400 opacity-0 group-hover:opacity-100 transition-opacity">
                               مشاهده گفتگو ←
                             </span>
@@ -291,7 +347,11 @@ export default function AdminChatList() {
                         </motion.div>
                       ))
                     ) : (
-                      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-20 text-slate-400">
+                      <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        className="text-center py-20 text-slate-400"
+                      >
                         گفتگویی در این بخش یافت نشد.
                       </motion.div>
                     )}
@@ -319,7 +379,9 @@ export default function AdminChatList() {
                   </p>
                 </div>
               </div>
-              <div className={`px-3 py-1 rounded-full text-xs text-white ${tabs.find((t) => t.id === selectedChat.status)?.color}`}>
+              <div
+                className={`px-3 py-1 rounded-full text-xs text-white ${tabs.find((t) => t.id === selectedChat.status)?.color}`}
+              >
                 {tabs.find((t) => t.id === selectedChat.status)?.label}
               </div>
             </div>
@@ -331,17 +393,27 @@ export default function AdminChatList() {
                 </p>
               )}
               {messages.map((msg) => (
-                <div key={msg.id} className={`flex flex-col max-w-[70%] ${msg.sender_type === "admin" ? "mr-auto items-start" : "ml-auto items-end"}`}>
-                  <div className={`px-4 py-2 rounded-2xl ${msg.sender_type === "admin" ? "bg-indigo-600 text-white rounded-br-sm" : "bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-bl-sm border border-white/20"}`}>
+                <div
+                  key={msg.id}
+                  className={`flex flex-col max-w-[70%] ${msg.sender_type === "admin" ? "mr-auto items-start" : "ml-auto items-end"}`}
+                >
+                  <div
+                    className={`px-4 py-2 rounded-2xl ${msg.sender_type === "admin" ? "bg-indigo-600 text-white rounded-br-sm" : "bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-bl-sm border border-white/20"}`}
+                  >
                     {msg.text}
                   </div>
-                  <span className="text-[10px] text-slate-400 mt-1">{msg.timestamp}</span>
+                  <span className="text-[10px] text-slate-400 mt-1">
+                    {msg.timestamp}
+                  </span>
                 </div>
               ))}
               <div ref={messagesEndRef} />
             </div>
 
-            <form onSubmit={sendMessage} className="p-4 border-t border-white/20 dark:border-slate-800/50 bg-white/30 dark:bg-slate-900/30 flex gap-2">
+            <form
+              onSubmit={sendMessage}
+              className="p-4 border-t border-white/20 dark:border-slate-800/50 bg-white/30 dark:bg-slate-900/30 flex gap-2"
+            >
               <input
                 type="text"
                 value={inputValue}
@@ -349,7 +421,11 @@ export default function AdminChatList() {
                 placeholder="پیام خود را بنویسید..."
                 className="flex-1 bg-white/50 basis-[90%] dark:bg-slate-800/50 border border-white/30 dark:border-slate-700 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-800 dark:text-slate-200"
               />
-              <Button type="submit" disabled={!inputValue.trim()} style={{ flexBasis: "20%" }}>
+              <Button
+                type="submit"
+                disabled={!inputValue.trim()}
+                style={{ flexBasis: "20%" }}
+              >
                 ارسال
               </Button>
             </form>
