@@ -43,7 +43,10 @@ export default function Alert({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -20, scale: 0.95 }}
           transition={{ duration: 0.3 }}
-          className={`flex items-center justify-between gap-4 p-4 mt-[-4rem] rounded-2xl border backdrop-blur-xl shadow-lg
+          className={`flex items-center justify-between gap-4
+                      p-4 mt-[-4rem] mb-10
+                      rounded-2xl border
+                      backdrop-blur-xl shadow-lg
           ${styles[type]}
           bg-white/70 dark:bg-slate-900/70`}
         >
