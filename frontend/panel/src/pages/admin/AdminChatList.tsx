@@ -140,6 +140,8 @@ export default function AdminChatList() {
     };
   }, [selectedChat]);
 
+
+  
   const fetchChats = async (showLoading = false) => {
     try {
       if (showLoading) setLoading(true);
@@ -282,12 +284,12 @@ export default function AdminChatList() {
               <h2 className="text-2xl font-extrabold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent mb-6">
                 مدیریت گفتگوها
               </h2>
-              <div className="flex gap-2 p-1 bg-slate-200/50 dark:bg-slate-800/50 rounded-2xl w-fit">
+              <div className="flex gap-2 p-1 bg-slate-200/50 dark:bg-slate-800/50 rounded-2xl w-fit cursor-pointer">
                 {tabs.map((tab) => (
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id as any)}
-                    className={`px-6 py-2 rounded-xl text-sm font-medium transition-all duration-300 ${
+                    className={`px-6 py-2 rounded-xl text-sm font-medium transition-all duration-300 cursor-pointer ${
                       activeTab === tab.id
                         ? "bg-white dark:bg-slate-700 shadow-md text-indigo-600 dark:text-indigo-400"
                         : "text-slate-600 dark:text-slate-400 hover:bg-white/50 dark:hover:bg-slate-700/50"
@@ -319,8 +321,8 @@ export default function AdminChatList() {
                           onClick={() => setSelectedChat(chat)}
                           className={`group flex items-center justify-between p-4 rounded-2xl border transition-all cursor-pointer ${
                             chat.has_new
-                              ? "bg-white/60 dark:bg-slate-700/60 border-indigo-400 dark:border-indigo-500 shadow-md"
-                              : "bg-white/30 dark:bg-slate-800/30 hover:bg-white/60 dark:hover:bg-slate-800/60 border-white/40 dark:border-slate-700/40"
+                              ? "bg-slate-200/50 dark:bg-slate-700/60 border-indigo-400 dark:border-indigo-500 shadow-md"
+                              : "bg-slate-200/50 dark:bg-slate-800/30  dark:hover:bg-slate-800/60 border-white/40 dark:border-slate-700/40"
                           }`}
                         >
                           <div className="flex items-center gap-4">
@@ -398,7 +400,7 @@ export default function AdminChatList() {
                 {selectedChat.status !== "closed" && (
                   <button
                     onClick={closeChatSession}
-                    className="px-3 py-1 rounded-full text-xs font-medium text-white bg-red-500 hover:bg-red-600 transition shadow-md"
+                    className="px-3 py-1 rounded-full text-xs font-medium text-white cursor-pointer bg-red-500 hover:bg-red-600 transition shadow-md"
                   >
                     بستن گفتگو
                   </button>
@@ -423,7 +425,7 @@ export default function AdminChatList() {
                   className={`flex flex-col max-w-[70%] ${msg.sender_type === "admin" ? "mr-auto items-start" : "ml-auto items-end"}`}
                 >
                   <div
-                    className={`px-4 py-2 rounded-2xl ${msg.sender_type === "admin" ? "bg-indigo-600 text-white rounded-br-sm" : "bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-bl-sm border border-white/20"}`}
+                    className={`px-4 py-2 rounded-2xl ${msg.sender_type === "admin" ? "bg-indigo-600 text-white rounded-br-sm" : "bg-slate-200/50 dark:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-bl-sm border border-white/20"}`}
                   >
                     {msg.text}
                   </div>

@@ -1,14 +1,14 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import http from "../../services/http"; 
+import http from "../../services/http";
 import type { Variants } from "framer-motion";
 
 interface ChatSession {
   id: string;
   visitor_name: string;
   visitor_email: string;
-  status: 'waiting' | 'active' | 'closed';
+  status: "waiting" | "active" | "closed";
   created_at: string;
 }
 
@@ -20,7 +20,6 @@ interface DashboardData {
   last_sessions: ChatSession[];
 }
 
-
 export default function AdminDashboard() {
   const navigate = useNavigate();
   const [data, setData] = useState<DashboardData | null>(null);
@@ -30,7 +29,7 @@ export default function AdminDashboard() {
     const fetchData = async () => {
       try {
         const [dashboardRes] = await Promise.all([
-          http.get('/dashboard/information'),
+          http.get("/dashboard/information"),
         ]);
         setData(dashboardRes.data);
       } catch (error) {
@@ -47,48 +46,58 @@ export default function AdminDashboard() {
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
-      transition: { staggerChildren: 0.1 }
-    }
+      transition: { staggerChildren: 0.1 },
+    },
   };
 
-  const itemVariants : Variants = {
+  const itemVariants: Variants = {
     hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } }
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.5, ease: "easeOut" },
+    },
   };
 
-  const statCards = data ? [
-    { 
-      title: "گفتگوهای باز", 
-      value: data.open_sessions, 
-      color: "from-emerald-400 to-teal-500",
-      shadow: "shadow-emerald-500/20"
-    },
-    { 
-      title: "گفتگوهای بسته", 
-      value: data.closed_sessions, 
-      color: "from-slate-400 to-slate-600",
-      shadow: "shadow-slate-500/20"
-    },
-    { 
-      title: "کاربران آنلاین", 
-      value: data.online_users, 
-      color: "from-indigo-400 to-purple-500",
-      shadow: "shadow-indigo-500/20"
-    },
-    { 
-      title: "مدیران سیستم", 
-      value: data.admins, 
-      color: "from-amber-400 to-orange-500",
-      shadow: "shadow-orange-500/20"
-    },
-  ] : [];
+  const statCards = data
+    ? [
+        {
+          title: "گفتگوهای باز",
+          value: data.open_sessions,
+          color: "from-emerald-400 to-teal-500",
+          shadow: "shadow-emerald-500/20",
+        },
+        {
+          title: "گفتگوهای بسته",
+          value: data.closed_sessions,
+          color: "from-slate-400 to-slate-600",
+          shadow: "shadow-slate-500/20",
+        },
+        {
+          title: "کاربران آنلاین",
+          value: data.online_users,
+          color: "from-indigo-400 to-purple-500",
+          shadow: "shadow-indigo-500/20",
+        },
+        {
+          title: "مدیران سیستم",
+          value: data.admins,
+          color: "from-amber-400 to-orange-500",
+          shadow: "shadow-orange-500/20",
+        },
+      ]
+    : [];
 
   const getStatusColor = (status: string) => {
-    switch(status) {
-      case 'active': return 'bg-emerald-500 text-white';
-      case 'waiting': return 'bg-amber-500 text-white';
-      case 'closed': return 'bg-slate-500 text-white';
-      default: return 'bg-gray-500 text-white';
+    switch (status) {
+      case "active":
+        return "bg-emerald-500 text-white";
+      case "waiting":
+        return "bg-amber-500 text-white";
+      case "closed":
+        return "bg-slate-500 text-white";
+      default:
+        return "bg-gray-500 text-white";
     }
   };
 
@@ -108,20 +117,20 @@ export default function AdminDashboard() {
         animate="visible"
         className="space-y-8"
       >
-
-
-         <motion.div variants={itemVariants} className="flex justify-between items-center">
+        <motion.div
+          variants={itemVariants}
+          className="flex justify-between items-center"
+        >
           {/* <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-200">نمای کلی</h2> */}
-          
         </motion.div>
         {/* Header Section */}
-        <motion.div 
+        <motion.div
           variants={itemVariants}
           className="glass p-6 rounded-[2rem] border border-white/50 dark:border-slate-700/50 shadow-xl flex flex-col md:flex-row justify-between items-center gap-4 relative overflow-hidden"
         >
           {/* header background effect*/}
           <div className="absolute -right-20 -top-20 w-64 h-64 bg-indigo-500/10 dark:bg-indigo-500/20 rounded-full blur-3xl pointer-events-none" />
-          
+
           <div>
             <h1 className="text-3xl font-extrabold bg-gradient-to-r from-indigo-600 to-purple-600 dark:from-indigo-400 dark:to-purple-400 bg-clip-text text-transparent mb-2">
               داشبورد مدیریت
@@ -130,8 +139,11 @@ export default function AdminDashboard() {
               خلاصه وضعیت سیستم و گفتگوهای اخیر را در اینجا مشاهده کنید.
             </p>
           </div>
-          
-          <button onClick={() => navigate('/admin/chats')} className="hover:!bg-transparent px-8  z-10 text-slate-600 dark:text-slate-400 cursor-pointer bg-[transparent] ">
+
+          <button
+            onClick={() => navigate("/admin/chats")}
+            className="hover:!bg-transparent px-8  z-10 text-slate-600 dark:text-slate-400 cursor-pointer bg-[transparent] "
+          >
             ورود به بخش پیام‌ها ←
           </button>
         </motion.div>
@@ -145,20 +157,24 @@ export default function AdminDashboard() {
               whileHover={{ y: -5, scale: 1.02 }}
               className={`glass p-6 rounded-3xl border border-white/40 dark:border-slate-700/40 shadow-xl ${stat.shadow} relative overflow-hidden`}
             >
-              <div className={`absolute top-0 right-0 w-32 h-32 bg-gradient-to-br ${stat.color} opacity-10 dark:opacity-20 rounded-bl-full pointer-events-none`} />
+              <div
+                className={`absolute top-0 right-0 w-32 h-32 bg-gradient-to-br ${stat.color} opacity-10 dark:opacity-20 rounded-bl-full pointer-events-none`}
+              />
               <h3 className="text-slate-500 dark:text-slate-400 text-sm font-bold mb-2">
                 {stat.title}
               </h3>
               <div className="text-4xl font-black text-slate-800 dark:text-slate-100 flex items-baseline gap-2">
                 {stat.value}
-                <span className="text-sm font-medium text-slate-400 dark:text-slate-500">مورد</span>
+                <span className="text-sm font-medium text-slate-400 dark:text-slate-500">
+                  مورد
+                </span>
               </div>
             </motion.div>
           ))}
         </div>
 
         {/* Last Sessions Table/List */}
-        <motion.div 
+        <motion.div
           variants={itemVariants}
           className="glass p-8 rounded-[2rem] border border-white/50 dark:border-slate-700/50 shadow-xl"
         >
@@ -166,8 +182,8 @@ export default function AdminDashboard() {
             <h2 className="text-xl font-bold text-slate-800 dark:text-slate-200">
               آخرین گفتگوها
             </h2>
-            <button 
-              onClick={() => navigate('/admin/chats')}
+            <button
+              onClick={() => navigate("/admin/chats")}
               className="cursor-pointer text-sm text-indigo-600 dark:text-indigo-400 font-bold hover:underline"
             >
               مشاهده همه
@@ -177,21 +193,31 @@ export default function AdminDashboard() {
           <div className="space-y-3">
             {data?.last_sessions && data.last_sessions.length > 0 ? (
               data.last_sessions.map((session) => (
-                <div 
+                <div
                   key={session.id}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-2xl bg-white/40 dark:bg-slate-800/40 hover:bg-white/60 dark:hover:bg-slate-800/60 border border-white/30 dark:border-slate-700/30 transition-all gap-4"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-2xl bg-[#f6f6f6] dark:bg-slate-800/40 hover:bg-white/60 dark:hover:bg-slate-800/60 border border-white/30 dark:border-slate-700/30 transition-all gap-4"
                 >
                   <div className="flex items-center gap-4">
-                    <div className={`px-3 py-1 rounded-full text-[10px] font-bold ${getStatusColor(session.status)} shadow-sm`}>
-                      {session.status === 'active' ? 'در حال گفتگو' : session.status === 'waiting' ? 'در انتظار' : 'بسته شده'}
+                    <div
+                      className={`px-3 py-1 rounded-full text-[10px] font-bold ${getStatusColor(session.status)} shadow-sm`}
+                    >
+                      {session.status === "active"
+                        ? "در حال گفتگو"
+                        : session.status === "waiting"
+                          ? "در انتظار"
+                          : "بسته شده"}
                     </div>
                     <div>
-                      <h4 className="font-bold text-slate-800 dark:text-slate-200">{session.visitor_name}</h4>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">{session.visitor_email}</p>
+                      <h4 className="font-bold text-slate-800 dark:text-slate-200">
+                        {session.visitor_name}
+                      </h4>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        {session.visitor_email}
+                      </p>
                     </div>
                   </div>
                   <div className="text-xs font-medium text-slate-400 dark:text-slate-500 sm:text-left">
-                    {new Date(session.created_at).toLocaleString('fa-IR')}
+                    {new Date(session.created_at).toLocaleString("fa-IR")}
                   </div>
                 </div>
               ))
@@ -202,7 +228,6 @@ export default function AdminDashboard() {
             )}
           </div>
         </motion.div>
-
       </motion.div>
     </div>
   );
