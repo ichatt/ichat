@@ -421,7 +421,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import http from "../../services/http";
 import Alert from "../../components/ui/Alert";
 import Button from "../../components/ui/Button";
-
 interface ChatSession {
   id: string;
   visitor_name: string;
@@ -448,13 +447,21 @@ const tabs = [
 ];
 
 export default function AdminChatList() {
-  const [activeTab, setActiveTab] = useState<"waiting" | "active" | "closed">("active");
+  const [activeTab, setActiveTab] = useState<"waiting" | "active" | "closed">(
+    "active",
+  );
   const [allChats, setAllChats] = useState<ChatSession[]>([]);
   const [loading, setLoading] = useState(false);
-  const [alert, setAlert] = useState({ show: false, message: "", type: "info" });
+  const [alert, setAlert] = useState({
+    show: false,
+    message: "",
+    type: "info",
+  });
   const [selectedChat, setSelectedChat] = useState<ChatSession | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState("");
+
+  const SOCKET_BASE_URL = import.meta.env.VITE_SOCKET_BASE_URL;
 
   const ws = useRef<WebSocket | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -491,9 +498,15 @@ export default function AdminChatList() {
       return;
     }
 
-    setAllChats((prev) => prev.map((c) => (c.id === selectedChat.id ? { ...c, has_new: false } : c)));
+    setAllChats((prev) =>
+      prev.map((c) =>
+        c.id === selectedChat.id ? { ...c, has_new: false } : c,
+      ),
+    );
 
-    const unreadStatus = JSON.parse(localStorage.getItem("unread_chats") || "{}");
+    const unreadStatus = JSON.parse(
+      localStorage.getItem("unread_chats") || "{}",
+    );
     unreadStatus[selectedChat.id] = false;
     localStorage.setItem("unread_chats", JSON.stringify(unreadStatus));
 
@@ -505,7 +518,10 @@ export default function AdminChatList() {
             id: m.id.toString(),
             text: m.content,
             sender_type: m.sender_type,
-            timestamp: new Date(m.created_at).toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" })
+            timestamp: new Date(m.created_at).toLocaleTimeString("fa-IR", {
+              hour: "2-digit",
+              minute: "2-digit",
+            }),
           }));
           setMessages(formattedMessages);
         }
@@ -515,7 +531,7 @@ export default function AdminChatList() {
     fetchMessages();
 
     const apiKey = localStorage.getItem("api_key") || "";
-    const wsUrl = `ws://localhost:8000/ws/chat/admin/${selectedChat.id}/${apiKey}/`;
+    const wsUrl = `${SOCKET_BASE_URL}/chat/admin/${selectedChat.id}/${apiKey}/`;
     ws.current = new WebSocket(wsUrl);
 
     ws.current.onmessage = (event) => {
@@ -527,7 +543,10 @@ export default function AdminChatList() {
           id: Date.now().toString(),
           text: data.message || data.text,
           sender_type: "visitor",
-          timestamp: new Date().toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" }),
+          timestamp: new Date().toLocaleTimeString("fa-IR", {
+            hour: "2-digit",
+            minute: "2-digit",
+          }),
         };
 
         setMessages((prev) => [...prev, newMsg]);
@@ -544,9 +563,13 @@ export default function AdminChatList() {
       if (showLoading) setLoading(true);
       const res = await http.get(`/chat/get-sessions`);
 
-      const unreadStatus = JSON.parse(localStorage.getItem("unread_chats") || "{}");
-      const savedLastMessages = JSON.parse(localStorage.getItem("last_messages") || "{}");
-      
+      const unreadStatus = JSON.parse(
+        localStorage.getItem("unread_chats") || "{}",
+      );
+      const savedLastMessages = JSON.parse(
+        localStorage.getItem("last_messages") || "{}",
+      );
+
       const processedChats = res.data.map((chat: ChatSession) => {
         const isNewMessage = savedLastMessages[chat.id] !== chat.last_message;
         let hasNew = unreadStatus[chat.id] || false;
@@ -569,20 +592,27 @@ export default function AdminChatList() {
 
       localStorage.setItem("last_messages", JSON.stringify(savedLastMessages));
       localStorage.setItem("unread_chats", JSON.stringify(unreadStatus));
-      
+
       setAllChats((prevChats) => {
         return processedChats.map((newChat: ChatSession) => {
-          const oldChat = prevChats.find(c => c.id === newChat.id);
-          if (oldChat && oldChat.status === "active" && newChat.status === "waiting") {
+          const oldChat = prevChats.find((c) => c.id === newChat.id);
+          if (
+            oldChat &&
+            oldChat.status === "active" &&
+            newChat.status === "waiting"
+          ) {
             return { ...newChat, status: "active" };
           }
           return newChat;
         });
       });
-      
     } catch (error) {
       if (showLoading) {
-        setAlert({ show: true, message: "خطا در دریافت لیست گفتگوها", type: "error" });
+        setAlert({
+          show: true,
+          message: "خطا در دریافت لیست گفتگوها",
+          type: "error",
+        });
       }
     } finally {
       if (showLoading) setLoading(false);
@@ -593,35 +623,57 @@ export default function AdminChatList() {
     if (!selectedChat) return;
     try {
       await http.post(`/chat/chat-sessions/${selectedChat.id}/close`);
-      setAlert({ show: true, message: "گفتگو با موفقیت بسته شد.", type: "success" });
+      setAlert({
+        show: true,
+        message: "گفتگو با موفقیت بسته شد.",
+        type: "success",
+      });
       setSelectedChat((prev) => (prev ? { ...prev, status: "closed" } : null));
-      setAllChats((prev) => prev.map((c) => (c.id === selectedChat.id ? { ...c, status: "closed" } : c)));
+      setAllChats((prev) =>
+        prev.map((c) =>
+          c.id === selectedChat.id ? { ...c, status: "closed" } : c,
+        ),
+      );
     } catch (error) {
-      setAlert({ show: true, message: "خطا در بستن گفتگو، لطفاً دوباره تلاش کنید.", type: "error" });
+      setAlert({
+        show: true,
+        message: "خطا در بستن گفتگو، لطفاً دوباره تلاش کنید.",
+        type: "error",
+      });
     }
   };
 
   const sendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!inputValue.trim() || !ws.current || selectedChat?.status === "closed") return;
+    if (!inputValue.trim() || !ws.current || selectedChat?.status === "closed")
+      return;
 
     const currentMessage = inputValue;
     setInputValue("");
 
-    ws.current.send(JSON.stringify({ message: currentMessage, sender_type: "admin" }));
+    ws.current.send(
+      JSON.stringify({ message: currentMessage, sender_type: "admin" }),
+    );
 
     const newAdminMsg: Message = {
       id: Date.now().toString(),
       text: currentMessage,
       sender_type: "admin",
-      timestamp: new Date().toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" }),
+      timestamp: new Date().toLocaleTimeString("fa-IR", {
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
     };
 
     setMessages((prev) => [...prev, newAdminMsg]);
 
     if (selectedChat?.status === "waiting") {
       setSelectedChat((prev) => (prev ? { ...prev, status: "active" } : prev));
-      setAllChats((prev) => prev.map((c) => (c.id === selectedChat.id ? { ...c, status: "active" } : c)));
+      setAllChats((prev) =>
+        prev.map((c) =>
+          c.id === selectedChat.id ? { ...c, status: "active" } : c,
+        ),
+      );
     }
   };
 
@@ -694,14 +746,18 @@ export default function AdminChatList() {
                               className={`w-3 h-3 rounded-full ${tabs.find((t) => t.id === activeTab)?.color} shadow-lg shadow-current/50`}
                             />
                             <div>
-                              <h3 className={`text-slate-800 dark:text-slate-200 ${chat.has_new ? "font-black" : "font-bold"}`}>
+                              <h3
+                                className={`text-slate-800 dark:text-slate-200 ${chat.has_new ? "font-black" : "font-bold"}`}
+                              >
                                 {chat.visitor_name}
                               </h3>
                               <p className="text-xs text-slate-500 dark:text-slate-400">
                                 {chat.visitor_email}
                               </p>
                               {chat.last_message && (
-                                <p className={`text-sm mt-1 truncate max-w-xs ${chat.has_new ? "text-indigo-800 dark:text-indigo-300 font-bold" : "text-slate-600 dark:text-slate-300"}`}>
+                                <p
+                                  className={`text-sm mt-1 truncate max-w-xs ${chat.has_new ? "text-indigo-800 dark:text-indigo-300 font-bold" : "text-slate-600 dark:text-slate-300"}`}
+                                >
                                   {chat.last_message}
                                 </p>
                               )}
@@ -709,7 +765,9 @@ export default function AdminChatList() {
                           </div>
                           <div className="text-left flex flex-col items-end">
                             <p className="text-xs text-slate-400 mb-1">
-                              {new Date(chat.created_at).toLocaleDateString("fa-IR")}
+                              {new Date(chat.created_at).toLocaleDateString(
+                                "fa-IR",
+                              )}
                             </p>
                             {chat.has_new && (
                               <span className="w-2 h-2 rounded-full bg-indigo-500 mb-1"></span>
@@ -763,7 +821,9 @@ export default function AdminChatList() {
                     بستن گفتگو
                   </button>
                 )}
-                <div className={`px-3 py-1 rounded-full text-xs text-white ${tabs.find((t) => t.id === selectedChat.status)?.color}`}>
+                <div
+                  className={`px-3 py-1 rounded-full text-xs text-white ${tabs.find((t) => t.id === selectedChat.status)?.color}`}
+                >
                   {tabs.find((t) => t.id === selectedChat.status)?.label}
                 </div>
               </div>
@@ -811,7 +871,9 @@ export default function AdminChatList() {
               />
               <Button
                 type="submit"
-                disabled={!inputValue.trim() || selectedChat.status === "closed"}
+                disabled={
+                  !inputValue.trim() || selectedChat.status === "closed"
+                }
                 style={{ flexBasis: "20%" }}
               >
                 ارسال
