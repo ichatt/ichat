@@ -7,4 +7,4 @@ api = NinjaExtraAPI(version='1.0.0')
 
 api.add_router("/v1/auth", auth_router)
 api.add_router("/v1/chat", webchat_router)
-api.add_router("/v1", dashboard_router)
+api.add_router("/v1/dashboard", dashboard_router)

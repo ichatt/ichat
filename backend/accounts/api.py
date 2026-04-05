@@ -9,6 +9,8 @@ from ninja.errors import HttpError
 from ninja import Router
 from typing import Optional
 from .models import BlacklistedToken
+from ninja import Form, File
+from ninja.files import UploadedFile
 
 router = Router(tags=['Auth'])
 
@@ -83,8 +85,57 @@ def get_current_user(request):
         "email": user.email,
         "phone_number": user.profile.phone_number,
         "avatar": user.profile.avatar.url if user.profile.avatar else None,
-        "company": user.profile.company
+        "company": user.profile.company,
+        "status": user.profile.status
     }
+    
+@router.patch("/profile/update", response=UserSchema, auth=AuthBearer())
+def update_current_user(
+        request,
+        first_name: str = Form(None),
+        last_name: str = Form(None),
+        phone_number: str = Form(None),
+        company: str = Form(None),
+        status: str = Form(None),
+        avatar: UploadedFile = File(None)
+    ):   
+    
+    user = User.objects.select_related("profile").get(id=request.auth.id)
+    profile = user.profile
+    updates = {
+        "first_name": first_name,
+        "last_name": last_name,
+        "phone_number": phone_number,
+        "company": company,
+        "status": status,
+    }
+
+    for field, value in updates.items():
+        if value is not None:
+            setattr(profile, field, value)
+    if avatar:
+        profile.avatar.save(avatar.name, avatar)
+
+    profile.save()
+
+    return {
+        "username": user.username,
+        "first_name": profile.first_name,
+        "last_name": profile.last_name,
+        "email": user.email,
+        "phone_number": profile.phone_number,
+        "avatar": profile.avatar.url if profile.avatar else None,
+        "company": profile.company,
+        "status": profile.status
+    }
+    
+@router.put("/profile/update/status", auth=AuthBearer())
+def change_user_status(request):
+    user = User.objects.select_related("profile").get(id=request.auth.id)
+    profile = user.profile
+    profile.status = 'offline' if profile.status == 'online' else 'online'
+    profile.save(update_fields=['status'])
+    return {"status": profile.status}
     
 @router.post("/logout", auth=AuthBearer())
 def logout(request):
