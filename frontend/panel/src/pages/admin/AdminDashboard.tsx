@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import http from "../../services/http"; 
-import Button from "../../components/ui/Button";
 import type { Variants } from "framer-motion";
 
 interface ChatSession {
@@ -21,24 +20,26 @@ interface DashboardData {
   last_sessions: ChatSession[];
 }
 
+
 export default function AdminDashboard() {
   const navigate = useNavigate();
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchDashboardData = async () => {
+    const fetchData = async () => {
       try {
-        const res = await http.get('/dashboard/information');
-        setData(res.data);
+        const [dashboardRes] = await Promise.all([
+          http.get('/dashboard/information'),
+        ]);
+        setData(dashboardRes.data);
       } catch (error) {
-        console.error("خطا در دریافت اطلاعات داشبورد:", error);
+        console.error("خطا در دریافت اطلاعات:", error);
       } finally {
         setLoading(false);
       }
     };
-
-    fetchDashboardData();
+    fetchData();
   }, []);
 
   // animation setting
@@ -85,7 +86,7 @@ export default function AdminDashboard() {
   const getStatusColor = (status: string) => {
     switch(status) {
       case 'active': return 'bg-emerald-500 text-white';
-      case 'pending': return 'bg-amber-500 text-white';
+      case 'waiting': return 'bg-amber-500 text-white';
       case 'closed': return 'bg-slate-500 text-white';
       default: return 'bg-gray-500 text-white';
     }
@@ -107,6 +108,12 @@ export default function AdminDashboard() {
         animate="visible"
         className="space-y-8"
       >
+
+
+         <motion.div variants={itemVariants} className="flex justify-between items-center">
+          {/* <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-200">نمای کلی</h2> */}
+          
+        </motion.div>
         {/* Header Section */}
         <motion.div 
           variants={itemVariants}
