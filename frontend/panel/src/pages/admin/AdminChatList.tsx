@@ -723,7 +723,7 @@ export default function AdminChatList() {
                   <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
                 </div>
               ) : (
-                <div className="space-y-4">
+                <div className="space-y-4 bg-slate-200\/50">
                   <AnimatePresence mode="popLayout">
                     {displayChats.length > 0 ? (
                       displayChats.map((chat) => (
