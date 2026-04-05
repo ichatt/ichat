@@ -24,7 +24,7 @@ export default function Login() {
   useEffect(() => {
     const token = localStorage.getItem("api_key");
     if (token) {
-      navigate("/admin/chats");
+      navigate("/admin");
     }
   }, []);
 
