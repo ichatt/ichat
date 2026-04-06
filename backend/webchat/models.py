@@ -28,6 +28,7 @@ class ChatSession(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     closed_at = models.DateTimeField(null=True, blank=True)
+    deleted = models.BooleanField(default=False)
     
     class Meta:
         ordering = ['-created_at']

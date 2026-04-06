@@ -63,11 +63,11 @@ def create_chat_session(request, data: ChatSessionSchemaIn = Body(None)):
 @router.get("/get-sessions", auth=AuthBearer(), response=List[SessionsListSchema])
 def get_chat_session(request):
     last_message_subquery = Message.objects.filter(
-        room=OuterRef("id")
+        room=OuterRef("id"),
     ).order_by("-created_at").values("content")[:1]
     sessions = ChatSession.objects.annotate(
         last_message=Subquery(last_message_subquery)
-    )
+    ).filter(deleted=False)
     return sessions
 
 @router.post("/chat-sessions/{session_id}/close", auth=AuthBearer())
@@ -97,3 +97,11 @@ def get_session_messages(request, session_id: str):
         'id', 'sender_type', 'content', 'created_at'
     )
     return {'messages': list(messages)}
+
+
+@router.delete("/chat-session/delete")
+def delete_chat_session(request, room_id: str):
+    chat_session = ChatSession.objects.get(id=room_id)
+    chat_session.deleted = True
+    chat_session.save(update_fields=["deleted"])
+    return {"detail": "Chat session closed successfully"}
