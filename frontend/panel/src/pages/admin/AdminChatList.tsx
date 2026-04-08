@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import http from "../../services/http";
 import Alert from "../../components/ui/Alert";
 import Button from "../../components/ui/Button";
+
 interface ChatSession {
   id: string;
   visitor_name: string;
@@ -42,12 +43,14 @@ export default function AdminChatList() {
   const [selectedChat, setSelectedChat] = useState<ChatSession | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState("");
+  const [isVisitorTyping, setIsVisitorTyping] = useState(false);
 
   const SOCKET_BASE_URL = import.meta.env.VITE_SOCKET_BASE_URL;
 
   const ws = useRef<WebSocket | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const selectedChatIdRef = useRef<string | null>(null);
+  const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const containerVariants = {
     hidden: { opacity: 0, y: 20 },
@@ -71,14 +74,19 @@ export default function AdminChatList() {
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  }, [messages, isVisitorTyping]);
 
   useEffect(() => {
     if (!selectedChat) {
       setMessages([]);
+      setIsVisitorTyping(false);
+      if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
       if (ws.current) ws.current.close();
       return;
     }
+
+    setIsVisitorTyping(false);
+    if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
 
     setAllChats((prev) =>
       prev.map((c) =>
@@ -119,6 +127,23 @@ export default function AdminChatList() {
     ws.current.onmessage = (event) => {
       try {
         const data = JSON.parse(event.data);
+
+        if (data.type === "typing") {
+          if (data.sender_type === "visitor") {
+            if (data.is_typing) {
+              setIsVisitorTyping(true);
+              if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+              typingTimeoutRef.current = setTimeout(() => {
+                setIsVisitorTyping(false);
+              }, 2000);
+            } else {
+              setIsVisitorTyping(false);
+              if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+            }
+          }
+          return;
+        }
+
         if (data.sender_type === "admin") return;
 
         const newMsg: Message = {
@@ -132,16 +157,17 @@ export default function AdminChatList() {
         };
 
         setMessages((prev) => [...prev, newMsg]);
+        setIsVisitorTyping(false);
+        if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
       } catch (err) {}
     };
 
     return () => {
+      if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
       if (ws.current) ws.current.close();
     };
   }, [selectedChat]);
 
-
-  
   const fetchChats = async (showLoading = false) => {
     try {
       if (showLoading) setLoading(true);
@@ -236,7 +262,7 @@ export default function AdminChatList() {
     setInputValue("");
 
     ws.current.send(
-      JSON.stringify({ message: currentMessage, sender_type: "admin" }),
+      JSON.stringify({type:"message", message: currentMessage, sender_type: "admin"}),
     );
 
     const newAdminMsg: Message = {
@@ -434,6 +460,24 @@ export default function AdminChatList() {
                   </span>
                 </div>
               ))}
+              
+              <AnimatePresence>
+                {isVisitorTyping && (
+                  <motion.div 
+                    initial={{ opacity: 0, y: 10 }} 
+                    animate={{ opacity: 1, y: 0 }} 
+                    exit={{ opacity: 0, scale: 0.9 }}
+                    className="flex flex-col max-w-[70%] ml-auto items-end"
+                  >
+                    <div className="px-4 py-3 rounded-2xl bg-slate-200/50 dark:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-bl-sm border border-white/20 flex gap-1 items-center">
+                      <motion.div animate={{ y: [0, -5, 0] }} transition={{ repeat: Infinity, duration: 0.6, delay: 0 }} className="w-2 h-2 bg-slate-400 dark:bg-slate-400 rounded-full" />
+                      <motion.div animate={{ y: [0, -5, 0] }} transition={{ repeat: Infinity, duration: 0.6, delay: 0.2 }} className="w-2 h-2 bg-slate-400 dark:bg-slate-400 rounded-full" />
+                      <motion.div animate={{ y: [0, -5, 0] }} transition={{ repeat: Infinity, duration: 0.6, delay: 0.4 }} className="w-2 h-2 bg-slate-400 dark:bg-slate-400 rounded-full" />
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
               <div ref={messagesEndRef} />
             </div>
 
