@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Navigate, Outlet } from "react-router-dom";
 import http from "../../services/http";
 import Alert from "../../components/ui/Alert";
 import Button from "../../components/ui/Button";
@@ -132,13 +133,15 @@ export default function AdminChatList() {
           if (data.sender_type === "visitor") {
             if (data.is_typing) {
               setIsVisitorTyping(true);
-              if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+              if (typingTimeoutRef.current)
+                clearTimeout(typingTimeoutRef.current);
               typingTimeoutRef.current = setTimeout(() => {
                 setIsVisitorTyping(false);
               }, 2000);
             } else {
               setIsVisitorTyping(false);
-              if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+              if (typingTimeoutRef.current)
+                clearTimeout(typingTimeoutRef.current);
             }
           }
           return;
@@ -262,7 +265,11 @@ export default function AdminChatList() {
     setInputValue("");
 
     ws.current.send(
-      JSON.stringify({type:"message", message: currentMessage, sender_type: "admin"}),
+      JSON.stringify({
+        type: "message",
+        message: currentMessage,
+        sender_type: "admin",
+      }),
     );
 
     const newAdminMsg: Message = {
@@ -287,6 +294,10 @@ export default function AdminChatList() {
     }
   };
 
+  const goToRecycleBin = () => {
+    <Navigate to="/recyclebin" replace />;
+  };
+
   const displayChats = allChats.filter((chat) => chat.status === activeTab);
 
   return (
@@ -307,9 +318,20 @@ export default function AdminChatList() {
         {!selectedChat ? (
           <>
             <div className="p-6 border-b border-white/20 dark:border-slate-800/50">
-              <h2 className="text-2xl font-extrabold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent mb-6">
-                مدیریت گفتگوها
-              </h2>
+              <div className="top-container flex items-center justify-between mb-6">
+                <h2 className="text-2xl font-extrabold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent ">
+                  مدیریت گفتگوها
+                </h2>
+                <button
+                  className="dark:text-slate-400 shadow-md 
+                text-slate-500 border dark:border-slate-700 border-slate-400 p-2 
+                rounded-[1rem]"
+                  onClick={() => goToRecycleBin()}
+                >
+                  سطل زباله
+                </button>
+              </div>
+
               <div className="flex gap-2 p-1 bg-slate-200/50 dark:bg-slate-800/50 rounded-2xl w-fit cursor-pointer">
                 {tabs.map((tab) => (
                   <button
@@ -382,9 +404,12 @@ export default function AdminChatList() {
                             {chat.has_new && (
                               <span className="w-2 h-2 rounded-full bg-indigo-500 mb-1"></span>
                             )}
-                            <span className="text-xs font-medium text-indigo-600 dark:text-indigo-400 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <span className="text-xs font-medium text-indigo-600 dark:text-indigo-400 opacity-0
+                             group-hover:opacity-100 transition-opacity ml-[4rem]">
                               مشاهده گفتگو ←
                             </span>
+                            <button className="text-xs 
+                            border-b text-red-700 hover:text-blue-500">حذف</button>
                           </div>
                         </motion.div>
                       ))
@@ -460,19 +485,43 @@ export default function AdminChatList() {
                   </span>
                 </div>
               ))}
-              
+
               <AnimatePresence>
                 {isVisitorTyping && (
-                  <motion.div 
-                    initial={{ opacity: 0, y: 10 }} 
-                    animate={{ opacity: 1, y: 0 }} 
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.9 }}
                     className="flex flex-col max-w-[70%] ml-auto items-end"
                   >
                     <div className="px-4 py-3 rounded-2xl bg-slate-200/50 dark:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-bl-sm border border-white/20 flex gap-1 items-center">
-                      <motion.div animate={{ y: [0, -5, 0] }} transition={{ repeat: Infinity, duration: 0.6, delay: 0 }} className="w-2 h-2 bg-slate-400 dark:bg-slate-400 rounded-full" />
-                      <motion.div animate={{ y: [0, -5, 0] }} transition={{ repeat: Infinity, duration: 0.6, delay: 0.2 }} className="w-2 h-2 bg-slate-400 dark:bg-slate-400 rounded-full" />
-                      <motion.div animate={{ y: [0, -5, 0] }} transition={{ repeat: Infinity, duration: 0.6, delay: 0.4 }} className="w-2 h-2 bg-slate-400 dark:bg-slate-400 rounded-full" />
+                      <motion.div
+                        animate={{ y: [0, -5, 0] }}
+                        transition={{
+                          repeat: Infinity,
+                          duration: 0.6,
+                          delay: 0,
+                        }}
+                        className="w-2 h-2 bg-slate-400 dark:bg-slate-400 rounded-full"
+                      />
+                      <motion.div
+                        animate={{ y: [0, -5, 0] }}
+                        transition={{
+                          repeat: Infinity,
+                          duration: 0.6,
+                          delay: 0.2,
+                        }}
+                        className="w-2 h-2 bg-slate-400 dark:bg-slate-400 rounded-full"
+                      />
+                      <motion.div
+                        animate={{ y: [0, -5, 0] }}
+                        transition={{
+                          repeat: Infinity,
+                          duration: 0.6,
+                          delay: 0.4,
+                        }}
+                        className="w-2 h-2 bg-slate-400 dark:bg-slate-400 rounded-full"
+                      />
                     </div>
                   </motion.div>
                 )}
