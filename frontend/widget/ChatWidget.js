@@ -5,7 +5,7 @@ export default class ChatWidget {
     title = "پشتیبانی آنلاین",
     subtitle = "پاسخگوی سوالات شما هستیم",
     primaryColor = "#7700ccff",
-    apiUrl = "http://localhost:8000/api/v1/chat/sessions" 
+    apiUrl = "http://192.168.61.180:8000/api/v1/chat/sessions" 
   }) {
     this.wsUrl = wsUrl;
     this.apiUrl = apiUrl;
@@ -22,6 +22,7 @@ export default class ChatWidget {
     this.isDark = false;
     this.elements = {};
     this.messageQueue = [];
+    this.typingInterval = null;
 
     this._init();
   }
@@ -30,7 +31,7 @@ export default class ChatWidget {
     this._injectStyles();
     this._createStructure();
     this._bindEvents();
-    await this._checkAuth(); //login status in loading
+    await this._checkAuth();
   }
 
   _injectStyles() {
@@ -341,12 +342,13 @@ export default class ChatWidget {
       if (e.key === "Enter") this._handleSend();
     });
 
+    this.elements.input.addEventListener("input", () => this._handleTyping());
+
     this.elements.themeToggleBtn.addEventListener("click", () => this._toggleTheme());
 
     this.elements.authSubmitBtn.addEventListener("click", () => this._submitAuthForm());
   }
 
-  // auth section
   async _checkAuth() {
     if (this.visitorToken) {
         try {
@@ -366,7 +368,7 @@ export default class ChatWidget {
                 this._showAuthForm();
             }
         } catch (error) {
-            console.error("خطا در بررسی احراز هویت:", error);
+            console.error(error);
             this._showAuthForm();
         }
     } else {
@@ -405,7 +407,7 @@ export default class ChatWidget {
               this.elements.authSubmitBtn.textContent = "شروع گفتگو";
           }
       } catch (error) {
-          console.error("خطا در ارسال فرم:", error);
+          console.error(error);
           alert("خطا در برقراری ارتباط با سرور.");
           this.elements.authSubmitBtn.disabled = false;
           this.elements.authSubmitBtn.textContent = "شروع گفتگو";
@@ -433,8 +435,6 @@ export default class ChatWidget {
       this._loadHistory();
   }
 
-  // --- Chat History Management ---
-  
   _loadHistory() {
       this.elements.messages.innerHTML = ''; 
       const history = JSON.parse(localStorage.getItem("chat_messages") || "[]");
@@ -449,8 +449,6 @@ export default class ChatWidget {
       history.push({ text, sender });
       localStorage.setItem("chat_messages", JSON.stringify(history));
   }
-
-  // end of auth & history section
 
   _toggleTheme() {
     this.isDark = !this.isDark;
@@ -488,7 +486,6 @@ export default class ChatWidget {
     }
   }
 
-  
   _addMessage(text, sender = this.userType, saveToStorage = true) {
     const msgDiv = document.createElement("div");
     msgDiv.className = `cw-msg ${sender === this.userType ? "cw-sent" : "cw-received"}`;
@@ -509,7 +506,6 @@ export default class ChatWidget {
     this.socket = new WebSocket(fullUrl);
 
     this.socket.onopen = () => {
-      console.log("WebSocket Connected");
       while (this.messageQueue.length > 0) {
         const payload = this.messageQueue.shift();
         this.socket.send(JSON.stringify(payload));
@@ -524,21 +520,53 @@ export default class ChatWidget {
     };
 
     this.socket.onclose = () => {
-      console.log("WebSocket Disconnected");
       this.socket = null;
     };
   }
 
   _disconnect() {
+      this._stopTyping();
       if (this.socket) {
           this.socket.close();
           this.socket = null;
       }
   }
 
+  _sendTypingStatus() {
+    if (this.socket && this.socket.readyState === WebSocket.OPEN) {
+      this.socket.send(JSON.stringify({
+        sender_type: this.userType,
+        type: 'typing'
+      }));
+    }
+  }
+
+  _stopTyping() {
+    if (this.typingInterval) {
+      clearInterval(this.typingInterval);
+      this.typingInterval = null;
+    }
+  }
+
+  _handleTyping() {
+    const text = this.elements.input.value.trim();
+    if (text.length > 0) {
+      if (!this.typingInterval) {
+        this._sendTypingStatus();
+        this.typingInterval = setInterval(() => {
+          this._sendTypingStatus();
+        }, 1500);
+      }
+    } else {
+      this._stopTyping();
+    }
+  }
+
   _handleSend() {
     const text = this.elements.input.value.trim();
     if (!text) return;
+
+    this._stopTyping();
 
     this._addMessage(text, this.userType, true);
     this.elements.input.value = "";
@@ -546,6 +574,7 @@ export default class ChatWidget {
     const payload = {
       message: text,
       sender_type: this.userType,
+      type: 'message'
     };
 
     if (!this.socket || this.socket.readyState !== WebSocket.OPEN) {
