@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Navigate, Outlet } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import http from "../../services/http";
 import Alert from "../../components/ui/Alert";
 import Button from "../../components/ui/Button";
@@ -31,6 +31,7 @@ const tabs = [
 ];
 
 export default function AdminChatList() {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<"waiting" | "active" | "closed">(
     "active",
   );
@@ -294,8 +295,37 @@ export default function AdminChatList() {
     }
   };
 
+  const handleDeleteChat = async (e: React.MouseEvent, chatId: string) => {
+    e.stopPropagation(); //prevent open chat when clicking
+
+    if (
+      !window.confirm("آیا از انتقال این گفتگو به سطل زباله اطمینان دارید؟")
+    ) {
+      return;
+    }
+
+    try {
+      await http.delete(`/chat/chat-session/delete?room_id=${chatId}`);
+      setAlert({
+        show: true,
+        message: "گفتگو با موفقیت به سطل زباله منتقل شد.",
+        type: "success",
+      });
+      // delete chat without refresh
+      setAllChats((prevChats) =>
+        prevChats.filter((chat) => chat.id !== chatId),
+      );
+    } catch (error) {
+      setAlert({
+        show: true,
+        message: "خطا در انتقال گفتگو به سطل زباله.",
+        type: "error",
+      });
+    }
+  };
+
   const goToRecycleBin = () => {
-    <Navigate to="/recyclebin" replace />;
+    navigate("/admin/recyclebin");
   };
 
   const displayChats = allChats.filter((chat) => chat.status === activeTab);
@@ -404,12 +434,18 @@ export default function AdminChatList() {
                             {chat.has_new && (
                               <span className="w-2 h-2 rounded-full bg-indigo-500 mb-1"></span>
                             )}
-                            <span className="text-xs font-medium text-indigo-600 dark:text-indigo-400 opacity-0
-                             group-hover:opacity-100 transition-opacity ml-[4rem]">
+                            <span
+                              className="text-xs font-medium text-indigo-600 dark:text-indigo-400 opacity-0
+                             group-hover:opacity-100 transition-opacity ml-[4rem]"
+                            >
                               مشاهده گفتگو ←
                             </span>
-                            <button className="text-xs 
-                            border-b text-red-700 hover:text-blue-500">حذف</button>
+                            <button
+                              onClick={(e) => handleDeleteChat(e, chat.id)}
+                              className="text-xs text-rose-500 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300 transition-colors z-10 px-2 py-1 rounded hover:bg-rose-100 dark:hover:bg-rose-900/30"
+                            >
+                              حذف
+                            </button>
                           </div>
                         </motion.div>
                       ))

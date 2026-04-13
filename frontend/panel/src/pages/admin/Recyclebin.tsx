@@ -30,7 +30,7 @@ export default function Recyclebin() {
     const fetchDeletedSessions = async () => {
       try {
         setIsLoading(true);
-        const res = await http.get("/chat-session/deleted"); 
+        const res = await http.get("chat/get-sessions?deleted=True"); 
         setDeletedSessions(res.data);
       } catch (error) {
         console.error("خطا در دریافت لیست سطل زباله:", error);
@@ -45,28 +45,12 @@ export default function Recyclebin() {
   // restore function
   const handleRecovery = async (roomId: string) => {
     try {
-      await http.patch(`/chat-session/recovery?room_id=${roomId}`);
+      await http.patch(`/chat/chat-session/recovery?room_id=${roomId}`);
       // delete item from deleted list
       setDeletedSessions((prev) => prev.filter((session) => session.id !== roomId));
     } catch (error) {
       console.error("خطا در بازیابی گفتگو:", error);
       alert("بازیابی گفتگو با خطا مواجه شد.");
-    }
-  };
-
-  // delete for ever
-  const handleDeletePermanent = async (roomId: string) => {
-    if (!window.confirm("آیا از حذف دائمی این گفتگو اطمینان دارید؟ این عمل غیرقابل بازگشت است.")) {
-      return;
-    }
-    
-    try {
-      await http.delete(`/chat-session/delete?room_id=${roomId}`);
-      // delete item from recyclebin list
-      setDeletedSessions((prev) => prev.filter((session) => session.id !== roomId));
-    } catch (error) {
-      console.error("خطا در حذف دائمی گفتگو:", error);
-      alert("حذف دائمی گفتگو با خطا مواجه شد.");
     }
   };
 
@@ -78,7 +62,7 @@ export default function Recyclebin() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
             <button
-              onClick={() => navigate(-1)}
+              onClick={() => navigate("/admin/chats")}
               className="p-2 rounded-xl bg-white/50 dark:bg-slate-800/50 backdrop-blur-md border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all"
             >
               <ArrowRight size={20} />
@@ -144,13 +128,6 @@ export default function Recyclebin() {
                       >
                         <RefreshCcw size={16} />
                         بازیابی
-                      </button>
-                      <button
-                        onClick={() => handleDeletePermanent(session.id)}
-                        className="flex-1 flex items-center justify-center gap-2 py-2 rounded-xl bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-500/20 transition-colors font-medium text-sm"
-                      >
-                        <Trash2 size={16} />
-                        حذف دائمی
                       </button>
                     </div>
                   </motion.div>
