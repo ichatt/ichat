@@ -103,7 +103,7 @@ export default function Recyclebin() {
                     exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.2 } }}
                     className="p-5 rounded-2xl bg-white/60 dark:bg-slate-700/40 backdrop-blur-md border border-slate-200 dark:border-slate-600 shadow-sm flex flex-col gap-4 group hover:shadow-md transition-all"
                   >
-                    <div className="flex justify-between items-start">
+                    <div className="flex-column md:flex justify-between items-start">
                       <div className="space-y-1">
                         <div className="flex items-center gap-2 text-slate-800 dark:text-slate-100 font-medium">
                           <User size={16} className="text-indigo-500" />
@@ -114,7 +114,7 @@ export default function Recyclebin() {
                           {session.visitor_email || "بدون ایمیل"}
                         </div>
                       </div>
-                      <div className="flex items-center gap-1 text-xs mr-[-1rem] text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-md">
+                      <div className="flex items-center gap-1 text-xs text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-md">
                         <Calendar size={12} />
                         {new Date(session.created_at).toLocaleDateString('fa-IR')}
                       </div>

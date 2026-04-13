@@ -4,6 +4,8 @@ import { useNavigate } from "react-router-dom";
 import http from "../../services/http";
 import Alert from "../../components/ui/Alert";
 import Button from "../../components/ui/Button";
+import ModalConfirm from "../../components/ui/ModalConfirm";
+import Toast from "../../components/ui/Toast.jsx";
 
 interface ChatSession {
   id: string;
@@ -49,10 +51,22 @@ export default function AdminChatList() {
 
   const SOCKET_BASE_URL = import.meta.env.VITE_SOCKET_BASE_URL;
 
+  //confirm modal states
+  const [deleteModal, setDeleteModal] = useState({
+    show: false,
+    chatId: null as string | null,
+  });
+  const [toast, setToast] = useState({
+    show: false,
+    type: "success",
+    message: "",
+  });
+
   const ws = useRef<WebSocket | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const selectedChatIdRef = useRef<string | null>(null);
-  const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  // const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const containerVariants = {
     hidden: { opacity: 0, y: 20 },
@@ -295,33 +309,36 @@ export default function AdminChatList() {
     }
   };
 
-  const handleDeleteChat = async (e: React.MouseEvent, chatId: string) => {
-    e.stopPropagation(); //prevent open chat when clicking
-
-    if (
-      !window.confirm("آیا از انتقال این گفتگو به سطل زباله اطمینان دارید؟")
-    ) {
-      return;
-    }
+  const confirmDeleteChat = async () => {
+    if (!deleteModal.chatId) return;
 
     try {
-      await http.delete(`/chat/chat-session/delete?room_id=${chatId}`);
-      setAlert({
-        show: true,
-        message: "گفتگو با موفقیت به سطل زباله منتقل شد.",
-        type: "success",
-      });
-      // delete chat without refresh
-      setAllChats((prevChats) =>
-        prevChats.filter((chat) => chat.id !== chatId),
+      await http.delete(
+        `/chat/chat-session/delete?room_id=${deleteModal.chatId}`,
       );
-    } catch (error) {
-      setAlert({
+
+      setAllChats((prev) =>
+        prev.filter((chat) => chat.id !== deleteModal.chatId),
+      );
+
+      setToast({
         show: true,
-        message: "خطا در انتقال گفتگو به سطل زباله.",
+        type: "success",
+        message: "گفتگو با موفقیت حذف شد.",
+      });
+    } catch (error) {
+      setToast({
+        show: true,
         type: "error",
+        message: "خطا در حذف گفتگو.",
       });
     }
+
+    setDeleteModal({ show: false, chatId: null });
+
+    setTimeout(() => {
+      setToast((prev) => ({ ...prev, show: false }));
+    }, 2500);
   };
 
   const goToRecycleBin = () => {
@@ -330,276 +347,16 @@ export default function AdminChatList() {
 
   const displayChats = allChats.filter((chat) => chat.status === activeTab);
 
-  // return (
-  //   <div className="container mx-auto p-4 max-w-5xl ">
-  //     <Alert
-  //       show={alert.show}
-  //       type={alert.type as any}
-  //       message={alert.message}
-  //       onClose={() => setAlert({ ...alert, show: false })}
-  //     />
-
-  //     <motion.div
-  //       variants={containerVariants}
-  //       initial="hidden"
-  //       animate="visible"
-  //       className="glass rounded-[2rem] overflow-hidden shadow-2xl border border-white/50 dark:border-slate-700/50 flex flex-col min-h-[600px]"
-  //     >
-  //       {!selectedChat ? (
-  //         <>
-  //           <div className="p-6 border-b border-white/20 dark:border-slate-800/50">
-  //             <div className="top-container flex items-center justify-between mb-6">
-  //               <h2 className="text-2xl font-extrabold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent ">
-  //                 مدیریت گفتگوها
-  //               </h2>
-  //               <button
-  //                 className="dark:text-slate-400 shadow-md
-  //               text-slate-500 border dark:border-slate-700 border-slate-400 p-2
-  //               rounded-[1rem]"
-  //                 onClick={() => goToRecycleBin()}
-  //               >
-  //                 سطل زباله
-  //               </button>
-  //             </div>
-
-  //             <div className="flex gap-2 p-1 bg-slate-200/50 dark:bg-slate-800/50 rounded-2xl w-fit cursor-pointer">
-  //               {tabs.map((tab) => (
-  //                 <button
-  //                   key={tab.id}
-  //                   onClick={() => setActiveTab(tab.id as any)}
-  //                   className={`px-6 py-2 rounded-xl text-sm font-medium transition-all duration-300 cursor-pointer ${
-  //                     activeTab === tab.id
-  //                       ? "bg-white dark:bg-slate-700 shadow-md text-indigo-600 dark:text-indigo-400"
-  //                       : "text-slate-600 dark:text-slate-400 hover:bg-white/50 dark:hover:bg-slate-700/50"
-  //                   }`}
-  //                 >
-  //                   {tab.label}
-  //                 </button>
-  //               ))}
-  //             </div>
-  //           </div>
-
-  //           <div className="p-6 flex-1">
-  //             {loading ? (
-  //               <div className="flex justify-center items-center h-40">
-  //                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
-  //               </div>
-  //             ) : (
-  //               <div className="space-y-4 bg-slate-200\/50">
-  //                 <AnimatePresence mode="popLayout">
-  //                   {displayChats.length > 0 ? (
-  //                     displayChats.map((chat) => (
-  //                       <motion.div
-  //                         key={chat.id}
-  //                         variants={listItemVariants}
-  //                         initial="hidden"
-  //                         animate="visible"
-  //                         exit={{ opacity: 0, scale: 0.95 }}
-  //                         layout
-  //                         onClick={() => setSelectedChat(chat)}
-  //                         className={`group flex items-center justify-between p-4 rounded-2xl border transition-all cursor-pointer ${
-  //                           chat.has_new
-  //                             ? "bg-slate-200/50 dark:bg-slate-700/60 border-indigo-400 dark:border-indigo-500 shadow-md"
-  //                             : "bg-slate-200/50 dark:bg-slate-800/30  dark:hover:bg-slate-800/60 border-white/40 dark:border-slate-700/40"
-  //                         }`}
-  //                       >
-  //                         <div className="flex items-center gap-4">
-  //                           <div
-  //                             className={`w-3 h-3 rounded-full ${tabs.find((t) => t.id === activeTab)?.color} shadow-lg shadow-current/50`}
-  //                           />
-  //                           <div>
-  //                             <h3
-  //                               className={`text-slate-800 dark:text-slate-200 ${chat.has_new ? "font-black" : "font-bold"}`}
-  //                             >
-  //                               {chat.visitor_name}
-  //                             </h3>
-  //                             <p className="text-xs text-slate-500 dark:text-slate-400">
-  //                               {chat.visitor_email}
-  //                             </p>
-  //                             {chat.last_message && (
-  //                               <p
-  //                                 className={`text-sm mt-1 truncate max-w-xs ${chat.has_new ? "text-indigo-800 dark:text-indigo-300 font-bold" : "text-slate-600 dark:text-slate-300"}`}
-  //                               >
-  //                                 {chat.last_message}
-  //                               </p>
-  //                             )}
-  //                           </div>
-  //                         </div>
-  //                         <div className="text-left flex flex-col items-end">
-  //                           <p className="text-xs text-slate-400 mb-1">
-  //                             {new Date(chat.created_at).toLocaleDateString(
-  //                               "fa-IR",
-  //                             )}
-  //                           </p>
-  //                           {chat.has_new && (
-  //                             <span className="w-2 h-2 rounded-full bg-indigo-500 mb-1"></span>
-  //                           )}
-  //                           <span
-  //                             className="text-xs font-medium text-indigo-600 dark:text-indigo-400 opacity-0
-  //                            group-hover:opacity-100 transition-opacity ml-[4rem]"
-  //                           >
-  //                             مشاهده گفتگو ←
-  //                           </span>
-  //                           <button
-  //                             onClick={(e) => handleDeleteChat(e, chat.id)}
-  //                             className="text-xs text-rose-500 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300 transition-colors z-10 px-2 py-1 rounded hover:bg-rose-100 dark:hover:bg-rose-900/30"
-  //                           >
-  //                             حذف
-  //                           </button>
-  //                         </div>
-  //                       </motion.div>
-  //                     ))
-  //                   ) : (
-  //                     <motion.div
-  //                       initial={{ opacity: 0 }}
-  //                       animate={{ opacity: 1 }}
-  //                       className="text-center py-20 text-slate-400"
-  //                     >
-  //                       گفتگویی در این بخش یافت نشد.
-  //                     </motion.div>
-  //                   )}
-  //                 </AnimatePresence>
-  //               </div>
-  //             )}
-  //           </div>
-  //         </>
-  //       ) : (
-  //         <div className="flex flex-col h-full flex-1">
-  //           <div className="p-4 border-b border-white/20 dark:border-slate-800/50 flex items-center justify-between bg-white/40 dark:bg-slate-800/40">
-  //             <div className="flex items-center gap-4">
-  //               <button
-  //                 onClick={() => setSelectedChat(null)}
-  //                 className="p-2 rounded-xl bg-slate-200/50 dark:bg-slate-700/50 hover:bg-slate-300/50 text-slate-700 dark:text-slate-200 transition"
-  //               >
-  //                 → بازگشت
-  //               </button>
-  //               <div>
-  //                 <h3 className="font-bold text-lg text-slate-800 dark:text-slate-200">
-  //                   {selectedChat.visitor_name}
-  //                 </h3>
-  //                 <p className="text-xs text-slate-500 dark:text-slate-400">
-  //                   {selectedChat.visitor_email} | IP: {selectedChat.visitor_ip}
-  //                 </p>
-  //               </div>
-  //             </div>
-
-  //             <div className="flex items-center gap-3">
-  //               {selectedChat.status !== "closed" && (
-  //                 <button
-  //                   onClick={closeChatSession}
-  //                   className="px-3 py-1 rounded-full text-xs font-medium text-white cursor-pointer bg-red-500 hover:bg-red-600 transition shadow-md"
-  //                 >
-  //                   بستن گفتگو
-  //                 </button>
-  //               )}
-  //               <div
-  //                 className={`px-3 py-1 rounded-full text-xs text-white ${tabs.find((t) => t.id === selectedChat.status)?.color}`}
-  //               >
-  //                 {tabs.find((t) => t.id === selectedChat.status)?.label}
-  //               </div>
-  //             </div>
-  //           </div>
-
-  //           <div className="flex-1 p-6 overflow-y-auto min-h-[400px] max-h-[500px] flex flex-col gap-4">
-  //             {messages.length === 0 && (
-  //               <p className="text-center text-slate-400 my-auto">
-  //                 پیامی برای نمایش وجود ندارد.
-  //               </p>
-  //             )}
-  //             {messages.map((msg) => (
-  //               <div
-  //                 key={msg.id}
-  //                 className={`flex flex-col max-w-[70%] ${msg.sender_type === "admin" ? "mr-auto items-start" : "ml-auto items-end"}`}
-  //               >
-  //                 <div
-  //                   className={`px-4 py-2 rounded-2xl ${msg.sender_type === "admin" ? "bg-indigo-600 text-white rounded-br-sm" : "bg-slate-200/50 dark:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-bl-sm border border-white/20"}`}
-  //                 >
-  //                   {msg.text}
-  //                 </div>
-  //                 <span className="text-[10px] text-slate-400 mt-1">
-  //                   {msg.timestamp}
-  //                 </span>
-  //               </div>
-  //             ))}
-
-  //             <AnimatePresence>
-  //               {isVisitorTyping && (
-  //                 <motion.div
-  //                   initial={{ opacity: 0, y: 10 }}
-  //                   animate={{ opacity: 1, y: 0 }}
-  //                   exit={{ opacity: 0, scale: 0.9 }}
-  //                   className="flex flex-col max-w-[70%] ml-auto items-end"
-  //                 >
-  //                   <div className="px-4 py-3 rounded-2xl bg-slate-200/50 dark:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-bl-sm border border-white/20 flex gap-1 items-center">
-  //                     <motion.div
-  //                       animate={{ y: [0, -5, 0] }}
-  //                       transition={{
-  //                         repeat: Infinity,
-  //                         duration: 0.6,
-  //                         delay: 0,
-  //                       }}
-  //                       className="w-2 h-2 bg-slate-400 dark:bg-slate-400 rounded-full"
-  //                     />
-  //                     <motion.div
-  //                       animate={{ y: [0, -5, 0] }}
-  //                       transition={{
-  //                         repeat: Infinity,
-  //                         duration: 0.6,
-  //                         delay: 0.2,
-  //                       }}
-  //                       className="w-2 h-2 bg-slate-400 dark:bg-slate-400 rounded-full"
-  //                     />
-  //                     <motion.div
-  //                       animate={{ y: [0, -5, 0] }}
-  //                       transition={{
-  //                         repeat: Infinity,
-  //                         duration: 0.6,
-  //                         delay: 0.4,
-  //                       }}
-  //                       className="w-2 h-2 bg-slate-400 dark:bg-slate-400 rounded-full"
-  //                     />
-  //                   </div>
-  //                 </motion.div>
-  //               )}
-  //             </AnimatePresence>
-
-  //             <div ref={messagesEndRef} />
-  //           </div>
-
-  //           <form
-  //             onSubmit={sendMessage}
-  //             className="p-4 border-t border-white/20 dark:border-slate-800/50 bg-white/30 dark:bg-slate-900/30 flex gap-2"
-  //           >
-  //             <input
-  //               type="text"
-  //               value={inputValue}
-  //               onChange={(e) => setInputValue(e.target.value)}
-  //               placeholder={
-  //                 selectedChat.status === "closed"
-  //                   ? "این گفتگو بسته شده است"
-  //                   : "پیام خود را بنویسید..."
-  //               }
-  //               disabled={selectedChat.status === "closed"}
-  //               className="flex-1 bg-white/50 basis-[90%] dark:bg-slate-800/50 border border-white/30 dark:border-slate-700 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-800 dark:text-slate-200 disabled:opacity-50 disabled:cursor-not-allowed"
-  //             />
-  //             <Button
-  //               type="submit"
-  //               disabled={
-  //                 !inputValue.trim() || selectedChat.status === "closed"
-  //               }
-  //               style={{ flexBasis: "20%" }}
-  //             >
-  //               ارسال
-  //             </Button>
-  //           </form>
-  //         </div>
-  //       )}
-  //     </motion.div>
-  //   </div>
-  // );
-
   return (
     <div className="w-full mx-auto p-3 sm:p-4 max-w-5xl">
+      <ModalConfirm
+        show={deleteModal.show}
+        message="آیا از حذف این گفتگو اطمینان دارید؟"
+        onCancel={() => setDeleteModal({ show: false, chatId: null })}
+        onConfirm={confirmDeleteChat}
+      />
+
+      <Toast show={toast.show} type={toast.type} message={toast.message} />
       <Alert
         show={alert.show}
         type={alert.type as any}
@@ -703,7 +460,10 @@ export default function AdminChatList() {
                             </p>
 
                             <button
-                              onClick={(e) => handleDeleteChat(e, chat.id)}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setDeleteModal({ show: true, chatId: chat.id });
+                              }}
                               className="text-rose-500 hover:text-rose-700 px-2 py-1 rounded hover:bg-rose-100 dark:hover:bg-rose-900/30"
                             >
                               حذف
