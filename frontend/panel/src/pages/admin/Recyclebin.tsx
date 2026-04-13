@@ -55,7 +55,7 @@ export default function Recyclebin() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 p-6 transition-colors duration-300 font-sans" dir="rtl">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#0b1120] p-6 transition-colors duration-300 font-sans" dir="rtl">
       <div className="max-w-5xl mx-auto space-y-6">
         
         {/* Header */}
@@ -114,7 +114,7 @@ export default function Recyclebin() {
                           {session.visitor_email || "بدون ایمیل"}
                         </div>
                       </div>
-                      <div className="flex items-center gap-1 text-xs text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-md">
+                      <div className="flex items-center gap-1 text-xs mr-[-1rem] text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-md">
                         <Calendar size={12} />
                         {new Date(session.created_at).toLocaleDateString('fa-IR')}
                       </div>
