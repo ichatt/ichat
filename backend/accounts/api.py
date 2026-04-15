@@ -11,6 +11,7 @@ from typing import Optional
 from .models import BlacklistedToken
 from ninja import Form, File
 from ninja.files import UploadedFile
+from ninja.responses import Response
 
 router = Router(tags=['Auth'])
 
@@ -73,12 +74,12 @@ def login(request, data: LoginSchema):
     user.profile.status = "online"
     user.profile.save(update_fields=["status"])
     token = create_jwt_token(user.id)
-    return {"api_key": token}
+    return Response({"api_key": token}, status=200)
 
 @router.get("/profile", response=UserSchema, auth=AuthBearer())
 def get_current_user(request):
     user = User.objects.select_related("profile").get(id=request.auth.id)
-    return {
+    return Response({
         "username": user.username,
         "first_name": user.profile.first_name,
         "last_name": user.profile.last_name,
@@ -86,8 +87,7 @@ def get_current_user(request):
         "phone_number": user.profile.phone_number,
         "avatar": user.profile.avatar.url if user.profile.avatar else None,
         "company": user.profile.company,
-        "status": user.profile.status
-    }
+        "status": user.profile.status}, status=200)
     
 @router.patch("/profile/update", response=UserSchema, auth=AuthBearer())
 def update_current_user(
@@ -118,7 +118,7 @@ def update_current_user(
 
     profile.save()
 
-    return {
+    return Response({
         "username": user.username,
         "first_name": profile.first_name,
         "last_name": profile.last_name,
@@ -127,7 +127,7 @@ def update_current_user(
         "avatar": profile.avatar.url if profile.avatar else None,
         "company": profile.company,
         "status": profile.status
-    }
+    }, status=200)
     
 @router.put("/profile/update/status", auth=AuthBearer())
 def change_user_status(request):
@@ -135,7 +135,7 @@ def change_user_status(request):
     profile = user.profile
     profile.status = 'offline' if profile.status == 'online' else 'online'
     profile.save(update_fields=['status'])
-    return {"status": profile.status}
+    return Response({"status": profile.status}, status=200)
     
 @router.post("/logout", auth=AuthBearer())
 def logout(request):
@@ -144,4 +144,4 @@ def logout(request):
     user.profile.status = "offline"
     user.profile.save(update_fields=["status"])
     BlacklistedToken.objects.create(token=token)
-    return {"message": "Logged out successfully"}
+    return Response({"message": "Logged out successfully"}, status=200)
