@@ -343,11 +343,6 @@ export default class ChatWidget {
     });
 
     this.elements.input.addEventListener("input", () => this._handleTyping());
-<<<<<<< HEAD
-=======
-
-    this.elements.themeToggleBtn.addEventListener("click", () => this._toggleTheme());
->>>>>>> 08d87c437c82d0e184088989c38d7f444ce0c77c
 
     this.elements.themeToggleBtn.addEventListener("click", () =>
       this._toggleTheme(),
@@ -370,23 +365,11 @@ export default class ChatWidget {
           }),
         });
 
-<<<<<<< HEAD
         if (response.ok) {
           const data = await response.json();
           this._handleAuthSuccess(data);
         } else {
           this._showAuthForm();
-=======
-            if (response.ok) {
-                const data = await response.json();
-                this._handleAuthSuccess(data);
-            } else {
-                this._showAuthForm();
-            }
-        } catch (error) {
-            console.error(error);
-            this._showAuthForm();
->>>>>>> 08d87c437c82d0e184088989c38d7f444ce0c77c
         }
       } catch (error) {
         console.error(error);
@@ -402,7 +385,6 @@ export default class ChatWidget {
     const email = this.elements.authEmail.value.trim();
     const site = window.location.hostname;
 
-<<<<<<< HEAD
     if (!name) {
       alert("لطفا نام خود را وارد کنید.");
       return;
@@ -427,38 +409,6 @@ export default class ChatWidget {
         alert("خطا در برقراری ارتباط با سرور. لطفا مجددا تلاش کنید.");
         this.elements.authSubmitBtn.disabled = false;
         this.elements.authSubmitBtn.textContent = "شروع گفتگو";
-=======
-      if (!name) {
-          alert("لطفا نام خود را وارد کنید.");
-          return;
-      }
-
-      this.elements.authSubmitBtn.disabled = true;
-      this.elements.authSubmitBtn.textContent = "در حال اتصال...";
-
-      try {
-          const response = await fetch(this.apiUrl, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ name, email, site })
-          });
-
-          if (response.ok) {
-              const data = await response.json();
-              this._handleAuthSuccess(data);
-              
-              if (this.isOpen) this._connect(); 
-          } else {
-              alert("خطا در برقراری ارتباط با سرور. لطفا مجددا تلاش کنید.");
-              this.elements.authSubmitBtn.disabled = false;
-              this.elements.authSubmitBtn.textContent = "شروع گفتگو";
-          }
-      } catch (error) {
-          console.error(error);
-          alert("خطا در برقراری ارتباط با سرور.");
-          this.elements.authSubmitBtn.disabled = false;
-          this.elements.authSubmitBtn.textContent = "شروع گفتگو";
->>>>>>> 08d87c437c82d0e184088989c38d7f444ce0c77c
       }
     } catch (error) {
       console.error(error);
@@ -579,7 +529,6 @@ export default class ChatWidget {
   }
 
   _disconnect() {
-<<<<<<< HEAD
     this._stopTyping();
     if (this.socket) {
       this.socket.close();
@@ -595,42 +544,6 @@ export default class ChatWidget {
           type: "typing",
         }),
       );
-    }
-  }
-
-  _stopTyping() {
-    if (this.typingInterval) {
-      clearInterval(this.typingInterval);
-      this.typingInterval = null;
-    }
-  }
-
-  _handleTyping() {
-    const text = this.elements.input.value.trim();
-    if (text.length > 0) {
-      if (!this.typingInterval) {
-        this._sendTypingStatus();
-        this.typingInterval = setInterval(() => {
-          this._sendTypingStatus();
-        }, 1500);
-=======
-      this._stopTyping();
-      if (this.socket) {
-          this.socket.close();
-          this.socket = null;
->>>>>>> 08d87c437c82d0e184088989c38d7f444ce0c77c
-      }
-    } else {
-      this._stopTyping();
-    }
-  }
-
-  _sendTypingStatus() {
-    if (this.socket && this.socket.readyState === WebSocket.OPEN) {
-      this.socket.send(JSON.stringify({
-        sender_type: this.userType,
-        type: 'typing'
-      }));
     }
   }
 
@@ -667,11 +580,7 @@ export default class ChatWidget {
     const payload = {
       message: text,
       sender_type: this.userType,
-<<<<<<< HEAD
       type: "message",
-=======
-      type: 'message'
->>>>>>> 08d87c437c82d0e184088989c38d7f444ce0c77c
     };
 
     if (!this.socket || this.socket.readyState !== WebSocket.OPEN) {
