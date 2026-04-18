@@ -5,7 +5,7 @@ export default class ChatWidget {
     title = "پشتیبانی آنلاین",
     subtitle = "پاسخگوی سوالات شما هستیم",
     primaryColor = "#7700ccff",
-    apiUrl = "http://localhost:8000/api/v1/chat/sessions" 
+    apiUrl = "http://192.168.61.180:8000/api/v1/chat/sessions",
   }) {
     this.wsUrl = wsUrl;
     this.apiUrl = apiUrl;
@@ -13,15 +13,16 @@ export default class ChatWidget {
     this.userType = userType;
     this.subtitle = subtitle;
     this.primaryColor = primaryColor;
-    
+
     this.visitorToken = localStorage.getItem("chat_visitor_token");
     this.accessToken = null;
-    
+
     this.socket = null;
     this.isOpen = false;
     this.isDark = false;
     this.elements = {};
     this.messageQueue = [];
+    this.typingInterval = null;
 
     this._init();
   }
@@ -30,7 +31,7 @@ export default class ChatWidget {
     this._injectStyles();
     this._createStructure();
     this._bindEvents();
-    await this._checkAuth(); //login status in loading
+    await this._checkAuth();
   }
 
   _injectStyles() {
@@ -335,122 +336,123 @@ export default class ChatWidget {
 
   _bindEvents() {
     this.elements.launcher.addEventListener("click", () => this._toggle());
-    
+
     this.elements.sendBtn.addEventListener("click", () => this._handleSend());
     this.elements.input.addEventListener("keypress", (e) => {
       if (e.key === "Enter") this._handleSend();
     });
 
-    this.elements.themeToggleBtn.addEventListener("click", () => this._toggleTheme());
+    this.elements.input.addEventListener("input", () => this._handleTyping());
 
-    this.elements.authSubmitBtn.addEventListener("click", () => this._submitAuthForm());
+    this.elements.themeToggleBtn.addEventListener("click", () =>
+      this._toggleTheme(),
+    );
+
+    this.elements.authSubmitBtn.addEventListener("click", () =>
+      this._submitAuthForm(),
+    );
   }
 
-  // auth section
   async _checkAuth() {
     if (this.visitorToken) {
-        try {
-            const response = await fetch(this.apiUrl, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ 
-                    visitor_token: this.visitorToken, 
-                    site: window.location.hostname 
-                })
-            });
+      try {
+        const response = await fetch(this.apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            visitor_token: this.visitorToken,
+            site: window.location.hostname,
+          }),
+        });
 
-            if (response.ok) {
-                const data = await response.json();
-                this._handleAuthSuccess(data);
-            } else {
-                this._showAuthForm();
-            }
-        } catch (error) {
-            console.error("خطا در بررسی احراز هویت:", error);
-            this._showAuthForm();
+        if (response.ok) {
+          const data = await response.json();
+          this._handleAuthSuccess(data);
+        } else {
+          this._showAuthForm();
         }
-    } else {
+      } catch (error) {
+        console.error(error);
         this._showAuthForm();
+      }
+    } else {
+      this._showAuthForm();
     }
   }
 
   async _submitAuthForm() {
-      const name = this.elements.authName.value.trim();
-      const email = this.elements.authEmail.value.trim();
-      const site = window.location.hostname;
+    const name = this.elements.authName.value.trim();
+    const email = this.elements.authEmail.value.trim();
+    const site = window.location.hostname;
 
-      if (!name) {
-          alert("لطفا نام خود را وارد کنید.");
-          return;
+    if (!name) {
+      alert("لطفا نام خود را وارد کنید.");
+      return;
+    }
+
+    this.elements.authSubmitBtn.disabled = true;
+    this.elements.authSubmitBtn.textContent = "در حال اتصال...";
+
+    try {
+      const response = await fetch(this.apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, site }),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        this._handleAuthSuccess(data);
+
+        if (this.isOpen) this._connect();
+      } else {
+        alert("خطا در برقراری ارتباط با سرور. لطفا مجددا تلاش کنید.");
+        this.elements.authSubmitBtn.disabled = false;
+        this.elements.authSubmitBtn.textContent = "شروع گفتگو";
       }
-
-      this.elements.authSubmitBtn.disabled = true;
-      this.elements.authSubmitBtn.textContent = "در حال اتصال...";
-
-      try {
-          const response = await fetch(this.apiUrl, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ name, email, site })
-          });
-
-          if (response.ok) {
-              const data = await response.json();
-              this._handleAuthSuccess(data);
-              
-              if (this.isOpen) this._connect(); 
-          } else {
-              alert("خطا در برقراری ارتباط با سرور. لطفا مجددا تلاش کنید.");
-              this.elements.authSubmitBtn.disabled = false;
-              this.elements.authSubmitBtn.textContent = "شروع گفتگو";
-          }
-      } catch (error) {
-          console.error("خطا در ارسال فرم:", error);
-          alert("خطا در برقراری ارتباط با سرور.");
-          this.elements.authSubmitBtn.disabled = false;
-          this.elements.authSubmitBtn.textContent = "شروع گفتگو";
-      }
+    } catch (error) {
+      console.error(error);
+      alert("خطا در برقراری ارتباط با سرور.");
+      this.elements.authSubmitBtn.disabled = false;
+      this.elements.authSubmitBtn.textContent = "شروع گفتگو";
+    }
   }
 
   _handleAuthSuccess(data) {
-      this.visitorToken = data.visitor_token;
-      this.accessToken = data.access_token;
-      localStorage.setItem("chat_visitor_token", this.visitorToken);
-      this._showChatInterface();
+    this.visitorToken = data.visitor_token;
+    this.accessToken = data.access_token;
+    localStorage.setItem("chat_visitor_token", this.visitorToken);
+    this._showChatInterface();
   }
 
   _showAuthForm() {
-      this.elements.authForm.classList.remove("cw-hidden");
-      this.elements.messages.classList.add("cw-hidden");
-      this.elements.inputArea.classList.add("cw-hidden");
+    this.elements.authForm.classList.remove("cw-hidden");
+    this.elements.messages.classList.add("cw-hidden");
+    this.elements.inputArea.classList.add("cw-hidden");
   }
 
   _showChatInterface() {
-      this.elements.authForm.classList.add("cw-hidden");
-      this.elements.messages.classList.remove("cw-hidden");
-      this.elements.inputArea.classList.remove("cw-hidden");
-      
-      this._loadHistory();
+    this.elements.authForm.classList.add("cw-hidden");
+    this.elements.messages.classList.remove("cw-hidden");
+    this.elements.inputArea.classList.remove("cw-hidden");
+
+    this._loadHistory();
   }
 
-  // --- Chat History Management ---
-  
   _loadHistory() {
-      this.elements.messages.innerHTML = ''; 
-      const history = JSON.parse(localStorage.getItem("chat_messages") || "[]");
-      
-      history.forEach(msg => {
-          this._addMessage(msg.text, msg.sender, false);
-      });
+    this.elements.messages.innerHTML = "";
+    const history = JSON.parse(localStorage.getItem("chat_messages") || "[]");
+
+    history.forEach((msg) => {
+      this._addMessage(msg.text, msg.sender, false);
+    });
   }
 
   _saveMessageToStorage(text, sender) {
-      const history = JSON.parse(localStorage.getItem("chat_messages") || "[]");
-      history.push({ text, sender });
-      localStorage.setItem("chat_messages", JSON.stringify(history));
+    const history = JSON.parse(localStorage.getItem("chat_messages") || "[]");
+    history.push({ text, sender });
+    localStorage.setItem("chat_messages", JSON.stringify(history));
   }
-
-  // end of auth & history section
 
   _toggleTheme() {
     this.isDark = !this.isDark;
@@ -472,9 +474,9 @@ export default class ChatWidget {
       }, 150);
 
       if (this.accessToken) {
-          this._connect(); 
-          this.elements.input.focus();
-          this.elements.messages.scrollTop = this.elements.messages.scrollHeight;
+        this._connect();
+        this.elements.input.focus();
+        this.elements.messages.scrollTop = this.elements.messages.scrollHeight;
       }
     } else {
       this.elements.iconClose.style.transform = "rotate(-90deg) scale(0)";
@@ -483,12 +485,11 @@ export default class ChatWidget {
         this.elements.iconOpen.classList.remove("cw-hidden");
         this.elements.iconOpen.style.transform = "rotate(0) scale(1)";
       }, 150);
-      
+
       this._disconnect();
     }
   }
 
-  
   _addMessage(text, sender = this.userType, saveToStorage = true) {
     const msgDiv = document.createElement("div");
     msgDiv.className = `cw-msg ${sender === this.userType ? "cw-sent" : "cw-received"}`;
@@ -498,7 +499,7 @@ export default class ChatWidget {
     this.elements.messages.scrollTop = this.elements.messages.scrollHeight;
 
     if (saveToStorage) {
-        this._saveMessageToStorage(text, sender);
+      this._saveMessageToStorage(text, sender);
     }
   }
 
@@ -509,7 +510,6 @@ export default class ChatWidget {
     this.socket = new WebSocket(fullUrl);
 
     this.socket.onopen = () => {
-      console.log("WebSocket Connected");
       while (this.messageQueue.length > 0) {
         const payload = this.messageQueue.shift();
         this.socket.send(JSON.stringify(payload));
@@ -524,21 +524,55 @@ export default class ChatWidget {
     };
 
     this.socket.onclose = () => {
-      console.log("WebSocket Disconnected");
       this.socket = null;
     };
   }
 
   _disconnect() {
-      if (this.socket) {
-          this.socket.close();
-          this.socket = null;
+    this._stopTyping();
+    if (this.socket) {
+      this.socket.close();
+      this.socket = null;
+    }
+  }
+
+  _sendTypingStatus() {
+    if (this.socket && this.socket.readyState === WebSocket.OPEN) {
+      this.socket.send(
+        JSON.stringify({
+          sender_type: this.userType,
+          type: "typing",
+        }),
+      );
+    }
+  }
+
+  _stopTyping() {
+    if (this.typingInterval) {
+      clearInterval(this.typingInterval);
+      this.typingInterval = null;
+    }
+  }
+
+  _handleTyping() {
+    const text = this.elements.input.value.trim();
+    if (text.length > 0) {
+      if (!this.typingInterval) {
+        this._sendTypingStatus();
+        this.typingInterval = setInterval(() => {
+          this._sendTypingStatus();
+        }, 1500);
       }
+    } else {
+      this._stopTyping();
+    }
   }
 
   _handleSend() {
     const text = this.elements.input.value.trim();
     if (!text) return;
+
+    this._stopTyping();
 
     this._addMessage(text, this.userType, true);
     this.elements.input.value = "";
@@ -546,6 +580,7 @@ export default class ChatWidget {
     const payload = {
       message: text,
       sender_type: this.userType,
+      type: "message",
     };
 
     if (!this.socket || this.socket.readyState !== WebSocket.OPEN) {
