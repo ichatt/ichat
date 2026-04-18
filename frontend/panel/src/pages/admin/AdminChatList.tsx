@@ -48,6 +48,7 @@ export default function AdminChatList() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState("");
   const [isVisitorTyping, setIsVisitorTyping] = useState(false);
+  const typingTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const SOCKET_BASE_URL = import.meta.env.VITE_SOCKET_BASE_URL;
 
@@ -355,6 +356,33 @@ export default function AdminChatList() {
 
   const displayChats = allChats.filter((chat) => chat.status === activeTab);
 
+
+function handleTypingChange(e: React.ChangeEvent<HTMLInputElement>) {
+  const value = e.target.value;
+  setInputValue(value);
+
+  if (!ws.current || ws.current.readyState !== WebSocket.OPEN) return;
+
+  sendTypingStatus(true);
+
+  if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
+  typingTimerRef.current = setTimeout(() => {
+    sendTypingStatus(false);
+  }, 1000);
+}
+
+  function sendTypingStatus(isTyping: boolean) {
+    if (ws.current && ws.current.readyState === WebSocket.OPEN) {
+      ws.current.send(
+        JSON.stringify({
+          type: "typing",
+          sender_type: "admin",
+          is_typing: isTyping,
+        }),
+      );
+    }
+  }
+
   return (
     <div className="w-full mx-auto p-3 sm:p-4 max-w-5xl">
       <ModalConfirm
@@ -608,7 +636,7 @@ export default function AdminChatList() {
               <input
                 type="text"
                 value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
+                onChange={handleTypingChange}
                 placeholder="پیام خود را بنویسید..."
                 className="flex-1 dark:text-slate-300 dark:bg-slate-800/50 border border-[#f1f1f1] dark:border-slate-700 rounded-xl px-4 py-2"
               />

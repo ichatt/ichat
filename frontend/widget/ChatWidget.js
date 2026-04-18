@@ -280,6 +280,11 @@ export default class ChatWidget {
             .admin-name span {
              color : #7700ccff;
             }
+            .cw-typing{
+            font-size:12px;
+            color:var(--cw-text-muted);
+            padding:0 20px 10px;
+            }
             .cw-send-btn svg { width: 20px; height: 20px; fill: currentColor; }
             
             @keyframes cw-fade-in { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
@@ -318,7 +323,7 @@ export default class ChatWidget {
                 </div>
 
                 <div class="cw-messages cw-hidden" id="cw-messages"></div>
-                
+<div class="cw-typing cw-hidden" id="cw-typing">ادمین در حال نوشتن...</div>              
                 <div class="cw-input-area cw-hidden" id="cw-input-area">
                     <div class="cw-tools">
                         <button class="cw-tool-btn"><svg viewBox="0 0 24 24"><path d="M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5a2.5 2.5 0 0 1 5 0v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5a2.5 2.5 0 0 0 5 0V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z"/></svg></button>
@@ -354,6 +359,7 @@ export default class ChatWidget {
       iconMoon: container.querySelector("#cw-icon-moon"),
       iconSun: container.querySelector("#cw-icon-sun"),
       adminNameBox: container.querySelector(".admin-name"),
+      typing: container.querySelector("#cw-typing"),
     };
   }
 
@@ -454,6 +460,18 @@ export default class ChatWidget {
     this.elements.inputArea.classList.add("cw-hidden");
   }
 
+_showAdminTyping(isTyping) {
+  console.log(isTyping);
+  
+  if (!this.elements.typing) return;
+
+  if (isTyping) {
+    this.elements.typing.classList.remove("cw-hidden");
+  } else {
+    this.elements.typing.classList.add("cw-hidden");
+  }
+}
+
   _showChatInterface() {
     this.elements.authForm.classList.add("cw-hidden");
     this.elements.messages.classList.remove("cw-hidden");
@@ -548,8 +566,16 @@ export default class ChatWidget {
 
     this.socket.onmessage = (event) => {
       const data = JSON.parse(event.data);
-      console.log(data.sender_name);
       console.log(data);
+      
+      if (data.type === "typing") {
+        console.log('typing');
+        
+        if (data.sender_type === "admin") {
+          this._showAdminTyping(data.is_typing);
+        }
+        return;
+      }
 
       if (data.message && data.sender_type !== this.userType) {
         if (data.sender_name) {
@@ -577,12 +603,13 @@ export default class ChatWidget {
     }
   }
 
-  _sendTypingStatus() {
+  _sendTypingStatus(isTyping = true) {
     if (this.socket && this.socket.readyState === WebSocket.OPEN) {
       this.socket.send(
         JSON.stringify({
-          sender_type: this.userType,
           type: "typing",
+          sender_type: this.userType,
+          is_typing: isTyping,
         }),
       );
     }
@@ -593,6 +620,8 @@ export default class ChatWidget {
       clearInterval(this.typingInterval);
       this.typingInterval = null;
     }
+
+    this._sendTypingStatus(false);
   }
 
   _handleTyping() {
