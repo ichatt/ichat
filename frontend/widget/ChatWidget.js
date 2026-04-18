@@ -96,10 +96,12 @@ export default class ChatWidget {
             }
             .cw-launcher:hover { transform: scale(1.08) translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.25); }
             .cw-launcher svg { width: 32px; height: 32px; fill: white; transition: transform 0.3s ease; }
-            
+                .message-wrapper {
+                min-height : 300px;
+              }
             .cw-window {
                width: max-content;
-               height: 480px;
+               height: max-content;
                background: var(--cw-bg-glass);
                backdrop-filter: blur(16px) saturate(180%);
                -webkit-backdrop-filter: blur(16px) saturate(180%);
@@ -304,14 +306,17 @@ export default class ChatWidget {
               bottom: 1rem !important;
               right: 1rem !important;
             }
-
+              
+            .message-wrapper {
+              min-height : 400px !important
+            }
             .cw-window {
               width: 100vw !important;
-              height: 100vh !important;
+              height: max-content !important;
               max-width: 100vw !important;
-              max-height: 100vh !important;
+              max-height: max-content !important;
               border-radius: 0 !important;
-              bottom: 0;
+              top: 0;
               right: 0;
               left: 0;
             }
@@ -332,6 +337,7 @@ export default class ChatWidget {
               max-width: 90% !important;
               font-size: 14px !important;
             }
+  
           }
             `;
     document.head.appendChild(style);
@@ -366,8 +372,10 @@ export default class ChatWidget {
                     <button id="cw-auth-submit" class="cw-auth-btn">شروع گفتگو</button>
                 </div>
 
-                <div class="cw-messages cw-hidden" id="cw-messages"></div>
-<div class="cw-typing cw-hidden" id="cw-typing">ادمین در حال نوشتن...</div>              
+                <div class="message-wrapper">
+                  <div class="cw-messages cw-hidden" id="cw-messages"></div>
+  <div class="cw-typing cw-hidden" id="cw-typing">ادمین در حال نوشتن...</div>                
+                </div>
                 <div class="cw-input-area cw-hidden" id="cw-input-area">
                     <div class="cw-tools">
                         <button class="cw-tool-btn"><svg viewBox="0 0 24 24"><path d="M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5a2.5 2.5 0 0 1 5 0v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5a2.5 2.5 0 0 0 5 0V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z"/></svg></button>
