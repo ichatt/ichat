@@ -207,6 +207,12 @@ export default class ChatWidget {
                 gap: 12px;
                 scroll-behavior: smooth;
             }
+                .wrapper {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+                }
             .cw-messages::-webkit-scrollbar { width: 6px; }
             .cw-messages::-webkit-scrollbar-track { background: transparent; }
             .cw-messages::-webkit-scrollbar-thumb { background: rgba(156, 163, 175, 0.5); border-radius: 10px; }
@@ -263,6 +269,17 @@ export default class ChatWidget {
                 justify-content: center;
                 transform: scaleX(-1);
             }
+
+            .admin-name{
+              width : 100%;
+              text-align : center;
+              font-size : 13px;
+              display: none;
+            }
+
+            .admin-name span {
+             color : #7700ccff;
+            }
             .cw-send-btn svg { width: 20px; height: 20px; fill: currentColor; }
             
             @keyframes cw-fade-in { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
@@ -282,11 +299,16 @@ export default class ChatWidget {
                         <h3>${this.title}</h3>
                         <p>${this.subtitle}</p>
                     </div>
+
                     <button class="cw-theme-btn" id="cw-theme-toggle">
                         <svg id="cw-icon-moon" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
                         <svg id="cw-icon-sun" class="cw-hidden" viewBox="0 0 24 24"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 0 0-1.41 0 .996.996 0 0 0 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 0 0-1.41 0 .996.996 0 0 0 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0a.996.996 0 0 0 0-1.41l-1.06-1.06zm1.06-10.96a.996.996 0 0 0 0-1.41.996.996 0 0 0-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36a.996.996 0 0 0 0-1.41.996.996 0 0 0-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/></svg>
                     </button>
                 </div>
+
+                    <p class="admin-name">
+                      شما در حال گفت و گو با هستید
+                    </p>
 
                 <div class="cw-auth-form cw-hidden" id="cw-auth-form">
                     <p>جهت شروع گفتگو لطفا اطلاعات زیر را تکمیل نمایید:</p>
@@ -331,6 +353,7 @@ export default class ChatWidget {
       themeToggleBtn: container.querySelector("#cw-theme-toggle"),
       iconMoon: container.querySelector("#cw-icon-moon"),
       iconSun: container.querySelector("#cw-icon-sun"),
+      adminNameBox: container.querySelector(".admin-name"),
     };
   }
 
@@ -491,11 +514,18 @@ export default class ChatWidget {
   }
 
   _addMessage(text, sender = this.userType, saveToStorage = true) {
+    const wrapper = document.createElement("div");
+    wrapper.className = `wrapper`;
+
     const msgDiv = document.createElement("div");
     msgDiv.className = `cw-msg ${sender === this.userType ? "cw-sent" : "cw-received"}`;
+    msgDiv.style.width = "max-content";
     msgDiv.textContent = text;
     msgDiv.setAttribute("dir", "auto");
-    this.elements.messages.appendChild(msgDiv);
+
+    wrapper.appendChild(msgDiv);
+
+    this.elements.messages.appendChild(wrapper);
     this.elements.messages.scrollTop = this.elements.messages.scrollHeight;
 
     if (saveToStorage) {
@@ -518,7 +548,18 @@ export default class ChatWidget {
 
     this.socket.onmessage = (event) => {
       const data = JSON.parse(event.data);
+      console.log(data.sender_name);
+      console.log(data);
+
       if (data.message && data.sender_type !== this.userType) {
+        if (data.sender_name) {
+          this.adminName = data.sender_name;
+          this.elements.adminNameBox.style.display = "block";
+          // update top admin box
+          this.elements.adminNameBox.innerHTML = `
+        شما در حال گفت‌وگو با <span>${data.sender_name}</span> هستید
+    `;
+        }
         this._addMessage(data.message, "admin", true);
       }
     };
