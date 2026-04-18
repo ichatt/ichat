@@ -275,6 +275,7 @@ export default class ChatWidget {
               text-align : center;
               font-size : 13px;
               display: none;
+              color : --cw-text;
             }
 
             .admin-name span {
@@ -288,8 +289,51 @@ export default class ChatWidget {
             .cw-send-btn svg { width: 20px; height: 20px; fill: currentColor; }
             
             @keyframes cw-fade-in { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
-            @media (max-width: 480px) { .cw-window { width: calc(100vw - 40px); height: calc(100vh - 120px); } }
-        `;
+            @media (max-width: 480px) {
+            .cw-container {
+              right: 0;
+              left: 0;
+              bottom: 0;
+              width: 100%;
+              height: auto;
+            }
+
+            .cw-launcher {
+              width: 55px;
+              height: 55px;
+              bottom: 1rem !important;
+              right: 1rem !important;
+            }
+
+            .cw-window {
+              width: 100vw !important;
+              height: 100vh !important;
+              max-width: 100vw !important;
+              max-height: 100vh !important;
+              border-radius: 0 !important;
+              bottom: 0;
+              right: 0;
+              left: 0;
+            }
+
+            .cw-header {
+              padding: 16px !important;
+            }
+
+            .cw-input-area {
+              padding: 14px !important;
+            }
+
+            .cw-messages {
+              padding: 16px !important;
+            }
+
+            .cw-msg {
+              max-width: 90% !important;
+              font-size: 14px !important;
+            }
+          }
+            `;
     document.head.appendChild(style);
   }
 
@@ -460,17 +504,17 @@ export default class ChatWidget {
     this.elements.inputArea.classList.add("cw-hidden");
   }
 
-_showAdminTyping(isTyping) {
-  console.log(isTyping);
-  
-  if (!this.elements.typing) return;
+  _showAdminTyping(isTyping) {
+    console.log(isTyping);
 
-  if (isTyping) {
-    this.elements.typing.classList.remove("cw-hidden");
-  } else {
-    this.elements.typing.classList.add("cw-hidden");
+    if (!this.elements.typing) return;
+
+    if (isTyping) {
+      this.elements.typing.classList.remove("cw-hidden");
+    } else {
+      this.elements.typing.classList.add("cw-hidden");
+    }
   }
-}
 
   _showChatInterface() {
     this.elements.authForm.classList.add("cw-hidden");
@@ -567,10 +611,10 @@ _showAdminTyping(isTyping) {
     this.socket.onmessage = (event) => {
       const data = JSON.parse(event.data);
       console.log(data);
-      
+
       if (data.type === "typing") {
-        console.log('typing');
-        
+        console.log("typing");
+
         if (data.sender_type === "admin") {
           this._showAdminTyping(data.is_typing);
         }
