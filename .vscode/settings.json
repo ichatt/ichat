@@ -1,12 +1,7 @@
 {
-<<<<<<< HEAD
   "python-envs.defaultEnvManager": "ms-python.python:venv",
   "python-envs.pythonProjects": [],
   "emmet.includeLanguages": {
     "javascript": "javascriptreact"
   }
 }
-=======
-    "python-envs.defaultEnvManager": "ms-python.python:pipenv"
-}
->>>>>>> 08d87c437c82d0e184088989c38d7f444ce0c77c

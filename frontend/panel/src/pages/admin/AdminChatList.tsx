@@ -415,12 +415,21 @@ function handleTypingChange(e: React.ChangeEvent<HTMLInputElement>) {
                   مدیریت گفتگوها
                 </h2>
 
+               <div className="list-btns gap-3 flex">
                 <button
                   className="dark:text-slate-400 shadow-md text-slate-500 border dark:border-slate-700 border-slate-400 px-3 py-2 rounded-xl text-sm"
                   onClick={goToRecycleBin}
                 >
                   سطل زباله
                 </button>
+
+                <button
+                  className="dark:text-purple-400 shadow-md text-purple-500 border dark:border-purple-700 border-purple-400 px-3 py-2 rounded-xl text-sm"
+                  onClick={() => navigate("/admin")}
+                >
+                  داشبورد
+                </button>
+               </div>
               </div>
 
               {/* tabs */}
@@ -558,7 +567,7 @@ function handleTypingChange(e: React.ChangeEvent<HTMLInputElement>) {
             </div>
 
             {/* messages */}
-            <div className="flex-1 p-3 sm:p-6 overflow-y-auto flex flex-col gap-3">
+            <div className="flex-1 p-3 sm:p-6 overflow-y-auto flex flex-col gap-3 max-h-[500px]">
               {messages.map((msg) => (
                 <div
                   key={msg.id}
