@@ -17,30 +17,13 @@ class BaseChatConsumer(AsyncWebsocketConsumer):
         )
         await self.accept()
         
-    async def chat_closed(self, event):
-        await self.send(json.dumps({
-            "type": "closed",
-            "session_id": event["session_id"]
-        }))
-        await self.close(code=4004)
-            
-    async def disconnect(self, close_code):
-        if hasattr(self, 'room_group_name'):
-            await self.channel_layer.group_discard(
-                self.room_group_name,
-                self.channel_name
-            )
-        if close_code == 4004:
-            pass
-            
-    async def receive(self, text_data):
-        data = json.loads(text_data)
+    async def handle_message(self, data):
         message_content = data.get('message', '').strip()
         if not message_content:
             return
-        
+
         msg_obj = await self.save_message(message_content)
-        
+
         if msg_obj:
             await self.channel_layer.group_send(
                 self.room_group_name,
@@ -48,10 +31,41 @@ class BaseChatConsumer(AsyncWebsocketConsumer):
                     'type': 'chat_message',
                     'message': message_content,
                     'sender_type': self.sender_type,
+                    'sender_name': self.sender_name,
                     'msg_id': str(msg_obj.id)
                 }
             )
+            
+    async def handle_typing(self, data):
+        is_typing = bool(data.get('is_typing', True))
+        print('is_typing...')
+        await self.channel_layer.group_send(
+        self.room_group_name,
+        {
+            'type': 'chat_typing',
+            'sender_type': self.sender_type,
+            'is_typing': is_typing,
+        }
+    )   
         
+    async def chat_closed(self, event):
+        await self.send(json.dumps({
+            "type": "closed",
+            "session_id": event["session_id"]
+        }))
+        await self.close(code=4004)
+            
+    async def receive(self, text_data):
+        data = json.loads(text_data)
+        message_type = data.get('type')
+        
+        if message_type == 'typing':
+            await self.handle_typing(data)
+            return
+        
+        if message_type == 'message':
+            await self.handle_message(data)
+            
     @database_sync_to_async
     def save_message(self, content):
         try:
@@ -76,9 +90,25 @@ class BaseChatConsumer(AsyncWebsocketConsumer):
             'id': event['msg_id'],
             'message': event['message'],
             'sender_type': event['sender_type'],
+            'sender_name': event['sender_name']
         }))
+        
+    async def chat_typing(self, event):
+        await self.send(text_data=json.dumps({
+            'type': 'typing',
+            'sender_type': event['sender_type'],
+            'is_typing': event['is_typing'],
+        }))
+        
+    async def disconnect(self, close_code):
+        if hasattr(self, 'room_group_name'):
+            await self.channel_layer.group_discard(
+                self.room_group_name,
+                self.channel_name
+            )
+        if close_code == 4004:
+            pass
 
-    
 class VisitorChatConsumer(BaseChatConsumer):
     async def connect(self):
         access_token = self.scope['url_route']['kwargs']['access_token']
@@ -88,6 +118,7 @@ class VisitorChatConsumer(BaseChatConsumer):
             return
 
         self.sender_type = 'visitor'
+        self.sender_name = 'visitor'
         await self.connect_to_room(auth_data['room_id'])
         
         
@@ -95,7 +126,7 @@ class AdminChatConsumer(BaseChatConsumer):
     async def connect(self):
         jwt_token = self.scope['url_route']['kwargs']['access_token']
         room_id = self.scope['url_route']['kwargs']['room_id']
-        user = await get_admin_user_from_jwt(jwt_token)
+        user, profile= await get_admin_user_from_jwt(jwt_token)
         
         if not user:
             await self.close(code=4003)
@@ -103,10 +134,8 @@ class AdminChatConsumer(BaseChatConsumer):
 
         self.sender_type = 'admin'
         self.admin_user = user
-        
+        self.sender_name = profile
         await self.connect_to_room(room_id)
 
     def get_sender_user(self):
-        return self.admin_user
-
-        
+        return self.admin_user 

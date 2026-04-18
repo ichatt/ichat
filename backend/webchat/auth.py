@@ -74,11 +74,13 @@ def get_admin_user_from_jwt(token):
             algorithms=["HS256"]
         )
         user_id = payload.get("user_id")
-        user = User.objects.get(id=user_id)
+        user = User.objects.select_related("profile").get(id=user_id)
+        profile = str(user.profile.first_name + ' ' + user.profile.last_name)
         
         if not user.is_staff and not user.is_superuser:
             return None
             
-        return user
+        return user, profile
+    
     except (jwt.ExpiredSignatureError, jwt.InvalidTokenError, User.DoesNotExist):
         return None

@@ -10,7 +10,8 @@ from django.db.models import OuterRef, Subquery
 from django.shortcuts import get_object_or_404
 from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync
-from django.http import JsonResponse
+from django.shortcuts import get_object_or_404
+from ninja.responses import Response
 
 router = Router(tags=["Web Chat"])
 
@@ -46,29 +47,34 @@ def create_chat_session(request, data: ChatSessionSchemaIn = Body(None)):
     if data and data.visitor_token:
         session = ChatSession.objects.filter(visitor_token=data.visitor_token).first()
         if session:
-            return {
+            return Response({
                 "visitor_token": session.visitor_token,
-                "access_token": generate_new_token(session.id)
-            }
+                "access_token": generate_new_token(session.id)}, status=201)
 
     visitor_token, access_token = create_room_session(site=data.site, 
                                             visitor_ip=get_client_ip(request),
                                             visitor_name=data.name,
                                             visitor_email=data.email)
-    return {
+    return Response({
         "visitor_token": visitor_token,
-        "access_token": access_token
-    }
-    
+        "access_token": access_token}, status=200)
+
 @router.get("/get-sessions", auth=AuthBearer(), response=List[SessionsListSchema])
-def get_chat_session(request):
+def get_chat_session(request, deleted: Optional[bool] = None):
     last_message_subquery = Message.objects.filter(
         room=OuterRef("id"),
     ).order_by("-created_at").values("content")[:1]
+
     sessions = ChatSession.objects.annotate(
         last_message=Subquery(last_message_subquery)
-    ).filter(deleted=False)
-    return sessions
+    )
+
+    if deleted == True:
+        sessions = sessions.filter(deleted=True)
+    else:
+        sessions = sessions.filter(deleted=False)
+        
+    return sessions.order_by("-id")
 
 @router.post("/chat-sessions/{session_id}/close", auth=AuthBearer())
 def close_chat_session(request, session_id: str):
@@ -89,19 +95,35 @@ def close_chat_session(request, session_id: str):
         }
     )
     
-    return {"detail": "Chat session closed successfully"}
+    return Response({"detail": "Chat session closed successfully"}, status=200)
 
 @router.get("/get-sessions/{session_id}/", auth=AuthBearer())
 def get_session_messages(request, session_id: str):
     messages = Message.objects.filter(room=session_id).order_by('created_at').values(
         'id', 'sender_type', 'content', 'created_at'
     )
-    return {'messages': list(messages)}
+    return Response({'messages': list(messages)}, status=200)
 
-
-@router.delete("/chat-session/delete")
+@router.delete("/chat-session/delete", auth=AuthBearer())
 def delete_chat_session(request, room_id: str):
-    chat_session = ChatSession.objects.get(id=room_id)
+    chat_session = get_object_or_404(ChatSession, id=room_id, deleted=False)
+    
+    if chat_session.deleted:
+        return Response({"detail": "Chat session already deleted!"}, status=400)
+    
     chat_session.deleted = True
     chat_session.save(update_fields=["deleted"])
-    return {"detail": "Chat session closed successfully"}
+    return Response({"detail": "Chat session deleted successfully"}, status=202)
+
+@router.patch("/chat-session/recovery", auth=AuthBearer())
+def recovery_chat_session(request, room_id: str):
+    chat_session = get_object_or_404(ChatSession, id=room_id, deleted=True)
+    
+    if not chat_session.deleted:
+        return Response({"detail": "Chat session already active!"}, status=400)
+    
+    chat_session.deleted = False
+    chat_session.save(update_fields=["deleted"])
+    return Response({"detail": "Chat session restored successfully"}, status=200)
+
+
