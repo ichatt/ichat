@@ -15,6 +15,7 @@ export default class ChatWidget {
     this.primaryColor = primaryColor;
 
     this.visitorToken = localStorage.getItem("chat_visitor_token");
+    // this.elements.wrapper = container.querySelector(".message-wrapper");
     this.accessToken = null;
 
     this.socket = null;
@@ -76,7 +77,6 @@ export default class ChatWidget {
                 font-family: isans, sans-serif;
                 direction: rtl;
                 transition: all 0.3s ease;
-                top: 0;
             }
             
             .cw-launcher {
@@ -125,7 +125,10 @@ export default class ChatWidget {
                 transform: translateY(0) scale(1);
                 pointer-events: all;
             }
-            
+            .header-btn-wrapper {
+            display : flex;
+            gap : 1rem;
+            }
             .cw-header {
                 background: var(--cw-header-glass);
                 padding: 20px 24px;
@@ -198,7 +201,9 @@ export default class ChatWidget {
                 margin-top: 10px;
             }
             .cw-auth-btn:disabled { opacity: 0.7; cursor: not-allowed; }
-            .cw-auth-btn:active:not(:disabled) { transform: scale(0.98); }
+            .cw-auth-btn:active:not(:disabled) {
+            transform: scale(0.98); 
+            }
 
             .cw-messages {
                 flex: 1;
@@ -229,8 +234,18 @@ export default class ChatWidget {
                 animation: cw-fade-in 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
                 color: var(--cw-text);
             }
-            .cw-msg.cw-sent { align-self: flex-start; background: var(--cw-primary); color: white; border-bottom-right-radius: 4px; }
-            .cw-msg.cw-received { align-self: flex-end; background: var(--cw-msg-received); border-bottom-left-radius: 4px; border: 1px solid var(--cw-border); }
+            .cw-msg.cw-sent { 
+              align-self: flex-start; 
+              animation: cw-msg-in-sent 0.35s cubic-bezier(.22,1,.36,1);
+              background: var(--cw-primary); color: white; border-bottom-right-radius: 4px; 
+            }
+            .cw-msg.cw-received { 
+              align-self: flex-end;  
+              background: var(--cw-msg-received); 
+              border-bottom-left-radius: 4px; 
+              border: 1px solid var(--cw-border);
+              animation: cw-msg-in-received 0.35s cubic-bezier(.22,1,.36,1);
+              }
             
             .cw-input-area {
                 padding: 16px 20px;
@@ -272,25 +287,104 @@ export default class ChatWidget {
                 transform: scaleX(-1);
             }
 
+            .cw-close-mobile{
+              display:none;
+              background:none;
+              border:none;
+              font-size:22px;
+              cursor:pointer;
+              color:var(--cw-text);
+            }
+
             .admin-name{
               width : 100%;
               text-align : center;
               font-size : 13px;
               display: none;
               color : --cw-text;
+              position: absolute;
+              top: 13%;
+              right: 0;
+              background: wheat;
             }
 
             .admin-name span {
              color : #7700ccff;
             }
-            .cw-typing{
-            font-size:12px;
-            color:var(--cw-text-muted);
-            padding:0 20px 10px;
+            .cw-typing {
+              font-size:12px;
+              color:var(--cw-text-muted);
+              padding:0 20px 10px;
+              display:flex;
+              align-items:center;
+              gap:4px;
+            }
+
+            .cw-dot {
+              width:6px;
+              height:6px;
+              background:var(--cw-text-muted);
+              border-radius:50%;
+              animation:cw-bounce 1.4s infinite ease-in-out;
+            }
+
+            .cw-dot:nth-child(2) {
+              animation-delay:0.2s;
+            }
+
+            .cw-dot:nth-child(3) {
+              animation-delay:0.4s;
+            }
+
+            @keyframes cw-bounce {
+              0%,80%,100% {
+                transform:scale(0);
+                opacity:0.4;
+              }
+              40% {
+                transform:scale(1);
+                opacity:1;
+              }
             }
             .cw-send-btn svg { width: 20px; height: 20px; fill: currentColor; }
-            
+            .message-wrapper {
+              max-height: 450px;
+              overflow: scroll;
+             }
             @keyframes cw-fade-in { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+           
+           @keyframes cw-msg-in-sent {
+              0% {
+                opacity: 0;
+                transform: translateY(10px) translateX(-10px) scale(0.95);
+              }
+              60% {
+                transform: translateY(0) translateX(0) scale(1.02);
+              }
+              100% {
+                opacity: 1;
+                transform: scale(1);
+              }
+            }
+
+            @keyframes cw-msg-in-received {
+              0% {
+                opacity: 0;
+                transform: translateY(10px) translateX(10px) scale(0.95);
+              }
+              60% {
+                transform: translateY(0) translateX(0) scale(1.02);
+              }
+              100% {
+                opacity: 1;
+                transform: scale(1);
+              }
+            }
+
+            .cw-send-btn:active {
+              transform: scaleX(-1) scale(0.9);
+            }
+           
             @media (max-width: 480px) {
             .cw-container {
               right: 0;
@@ -299,6 +393,10 @@ export default class ChatWidget {
               width: 100%;
               height: auto;
             }
+
+              .cw-close-mobile{
+                  display:block;
+                }
 
             .cw-launcher {
               width: 55px;
@@ -310,6 +408,7 @@ export default class ChatWidget {
             .message-wrapper {
               min-height : 400px !important
             }
+
             .cw-window {
               width: 100vw !important;
               height: max-content !important;
@@ -319,8 +418,17 @@ export default class ChatWidget {
               top: 0;
               right: 0;
               left: 0;
+              position: fixed;
+              inset: 0;
+              width: 100vw;
+              height: 100dvh;
+              border-radius: 0;
+              transform: none;
             }
-
+              
+            .cw-window.cw-active {
+                transform: none;
+              }
             .cw-header {
               padding: 16px !important;
             }
@@ -350,15 +458,20 @@ export default class ChatWidget {
     container.innerHTML = `
             <div class="cw-window" id="cw-window">
                 <div class="cw-header">
+
                     <div class="cw-header-info">
                         <h3>${this.title}</h3>
                         <p>${this.subtitle}</p>
                     </div>
 
+                    <div class="header-btn-wrapper">
+                  <button class="cw-close-mobile" id="cw-close-mobile">✕</button>    
+
                     <button class="cw-theme-btn" id="cw-theme-toggle">
                         <svg id="cw-icon-moon" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
                         <svg id="cw-icon-sun" class="cw-hidden" viewBox="0 0 24 24"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 0 0-1.41 0 .996.996 0 0 0 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 0 0-1.41 0 .996.996 0 0 0 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0a.996.996 0 0 0 0-1.41l-1.06-1.06zm1.06-10.96a.996.996 0 0 0 0-1.41.996.996 0 0 0-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36a.996.996 0 0 0 0-1.41.996.996 0 0 0-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/></svg>
                     </button>
+                    </div>
                 </div>
 
                     <p class="admin-name">
@@ -374,8 +487,14 @@ export default class ChatWidget {
 
                 <div class="message-wrapper">
                   <div class="cw-messages cw-hidden" id="cw-messages"></div>
-  <div class="cw-typing cw-hidden" id="cw-typing">ادمین در حال نوشتن...</div>                
-                </div>
+                 
+                  <div class="cw-typing cw-hidden" id="cw-typing">
+                    <span>ادمین</span>
+                    <div class="cw-dot"></div>
+                    <div class="cw-dot"></div>
+                    <div class="cw-dot"></div>
+                  </div>
+                  </div>
                 <div class="cw-input-area cw-hidden" id="cw-input-area">
                     <div class="cw-tools">
                         <button class="cw-tool-btn"><svg viewBox="0 0 24 24"><path d="M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5a2.5 2.5 0 0 1 5 0v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5a2.5 2.5 0 0 0 5 0V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z"/></svg></button>
@@ -412,6 +531,7 @@ export default class ChatWidget {
       iconSun: container.querySelector("#cw-icon-sun"),
       adminNameBox: container.querySelector(".admin-name"),
       typing: container.querySelector("#cw-typing"),
+      wrapper: container.querySelector(".message-wrapper"),
     };
   }
 
@@ -432,6 +552,12 @@ export default class ChatWidget {
     this.elements.authSubmitBtn.addEventListener("click", () =>
       this._submitAuthForm(),
     );
+
+    this.elements.closeMobile =
+      this.elements.container.querySelector("#cw-close-mobile");
+    this.elements.closeMobile.addEventListener("click", () => {
+      this._toggle();
+    });
   }
 
   async _checkAuth() {
@@ -513,12 +639,11 @@ export default class ChatWidget {
   }
 
   _showAdminTyping(isTyping) {
-    console.log(isTyping);
-
     if (!this.elements.typing) return;
 
     if (isTyping) {
       this.elements.typing.classList.remove("cw-hidden");
+      this._scrollToBottom();
     } else {
       this.elements.typing.classList.add("cw-hidden");
     }
@@ -539,6 +664,8 @@ export default class ChatWidget {
     history.forEach((msg) => {
       this._addMessage(msg.text, msg.sender, false);
     });
+
+    setTimeout(() => this._scrollToBottom(), 50);
   }
 
   _saveMessageToStorage(text, sender) {
@@ -560,6 +687,7 @@ export default class ChatWidget {
 
     if (this.isOpen) {
       this.elements.iconOpen.style.transform = "rotate(90deg) scale(0)";
+      this.elements.launcher.style.display = "none";
       setTimeout(() => {
         this.elements.iconOpen.classList.add("cw-hidden");
         this.elements.iconClose.classList.remove("cw-hidden");
@@ -569,10 +697,12 @@ export default class ChatWidget {
       if (this.accessToken) {
         this._connect();
         this.elements.input.focus();
-        this.elements.messages.scrollTop = this.elements.messages.scrollHeight;
+        // this.elements.messages.scrollTop = this.elements.messages.scrollHeight;
+        this._scrollToBottom();
       }
     } else {
       this.elements.iconClose.style.transform = "rotate(-90deg) scale(0)";
+      this.elements.launcher.style.display = "flex";
       setTimeout(() => {
         this.elements.iconClose.classList.add("cw-hidden");
         this.elements.iconOpen.classList.remove("cw-hidden");
@@ -596,7 +726,8 @@ export default class ChatWidget {
     wrapper.appendChild(msgDiv);
 
     this.elements.messages.appendChild(wrapper);
-    this.elements.messages.scrollTop = this.elements.messages.scrollHeight;
+    // this.elements.messages.scrollTop = this.elements.messages.scrollHeight;
+    this._scrollToBottom();
 
     if (saveToStorage) {
       this._saveMessageToStorage(text, sender);
@@ -638,6 +769,7 @@ export default class ChatWidget {
         شما در حال گفت‌وگو با <span>${data.sender_name}</span> هستید
     `;
         }
+        this._showAdminTyping(false);
         this._addMessage(data.message, "admin", true);
       }
     };
@@ -711,5 +843,13 @@ export default class ChatWidget {
     } else {
       this.socket.send(JSON.stringify(payload));
     }
+  }
+
+  _scrollToBottom() {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        this.elements.wrapper.scrollTop = this.elements.wrapper.scrollHeight;
+      });
+    });
   }
 }
