@@ -117,8 +117,9 @@ export default class ChatWidget {
                transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
                overflow: hidden;
                z-index: 100;
-               bottom: 4rem;
                right: 1rem;
+               max-height: 90vh;
+               bottom: 1rem;
             }
             .cw-window.cw-active {
                 opacity: 1;
@@ -185,6 +186,8 @@ export default class ChatWidget {
                 transition: border-color 0.3s;
                 width: 100%;
                 box-sizing: border-box;
+                text-align : right;
+                direction : rtl
             }
             .cw-dark-theme .cw-auth-input { background: rgba(0, 0, 0, 0.2); }
             .cw-auth-input:focus { border-color: var(--cw-primary); }
@@ -287,11 +290,15 @@ export default class ChatWidget {
                 transform: scaleX(-1);
             }
 
-            .cw-close-mobile{
-              display:none;
-              background:none;
+            .cw-close-btn{
+              display:flex;
+              align-items : center;
+              justify-content : center;
+              background:transparent;
               border:none;
               font-size:22px;
+              width : 36px;
+              height : 36px;
               cursor:pointer;
               color:var(--cw-text);
             }
@@ -394,10 +401,6 @@ export default class ChatWidget {
               height: auto;
             }
 
-              .cw-close-mobile{
-                  display:block;
-                }
-
             .cw-launcher {
               width: 55px;
               height: 55px;
@@ -424,6 +427,7 @@ export default class ChatWidget {
               height: 100dvh;
               border-radius: 0;
               transform: none;
+  
             }
               
             .cw-window.cw-active {
@@ -435,6 +439,8 @@ export default class ChatWidget {
 
             .cw-input-area {
               padding: 14px !important;
+              direction : rtl;
+              text-align : right
             }
 
             .cw-messages {
@@ -465,7 +471,7 @@ export default class ChatWidget {
                     </div>
 
                     <div class="header-btn-wrapper">
-                  <button class="cw-close-mobile" id="cw-close-mobile">✕</button>    
+                  <button class="cw-close-btn" id="cw-close-btn">✕</button>    
 
                     <button class="cw-theme-btn" id="cw-theme-toggle">
                         <svg id="cw-icon-moon" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
@@ -532,6 +538,7 @@ export default class ChatWidget {
       adminNameBox: container.querySelector(".admin-name"),
       typing: container.querySelector("#cw-typing"),
       wrapper: container.querySelector(".message-wrapper"),
+      closeBtn: container.querySelector("#cw-close-btn"),
     };
   }
 
@@ -553,9 +560,7 @@ export default class ChatWidget {
       this._submitAuthForm(),
     );
 
-    this.elements.closeMobile =
-      this.elements.container.querySelector("#cw-close-mobile");
-    this.elements.closeMobile.addEventListener("click", () => {
+    this.elements.closeBtn.addEventListener("click", () => {
       this._toggle();
     });
   }
