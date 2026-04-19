@@ -97,7 +97,7 @@ export default class ChatWidget {
             .cw-launcher:hover { transform: scale(1.08) translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.25); }
             .cw-launcher svg { width: 32px; height: 32px; fill: white; transition: transform 0.3s ease; }
                 .message-wrapper {
-                min-height : 300px;
+                min-height : 400px;
               }
             .cw-window {
                width: max-content;
@@ -355,8 +355,8 @@ export default class ChatWidget {
             }
             .cw-send-btn svg { width: 20px; height: 20px; fill: currentColor; }
             .message-wrapper {
-              max-height: 450px;
-              overflow: scroll;
+              max-height: 400px;
+              overflow: auto;
              }
             @keyframes cw-fade-in { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
            
@@ -641,6 +641,8 @@ export default class ChatWidget {
     this.elements.authForm.classList.remove("cw-hidden");
     this.elements.messages.classList.add("cw-hidden");
     this.elements.inputArea.classList.add("cw-hidden");
+
+    this.elements.wrapper.classList.add("cw-hidden");
   }
 
   _showAdminTyping(isTyping) {
@@ -658,6 +660,8 @@ export default class ChatWidget {
     this.elements.authForm.classList.add("cw-hidden");
     this.elements.messages.classList.remove("cw-hidden");
     this.elements.inputArea.classList.remove("cw-hidden");
+
+    this.elements.wrapper.classList.remove("cw-hidden");
 
     this._loadHistory();
   }
