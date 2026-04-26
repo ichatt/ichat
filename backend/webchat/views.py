@@ -12,6 +12,8 @@ from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync
 from django.shortcuts import get_object_or_404
 from ninja.responses import Response
+from ninja.pagination import paginate, PageNumberPagination
+from django.db.models import Count, Q
 
 router = Router(tags=["Web Chat"])
 
@@ -68,7 +70,7 @@ def get_chat_session(request, deleted: Optional[bool] = None):
     sessions = ChatSession.objects.annotate(
         last_message=Subquery(last_message_subquery)
     )
-
+    
     if deleted == True:
         sessions = sessions.filter(deleted=True)
     else:
