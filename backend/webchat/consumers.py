@@ -36,9 +36,19 @@ class BaseChatConsumer(AsyncWebsocketConsumer):
                 }
             )
             
+        if self.sender_type == 'visitor':
+            await self.channel_layer.group_send(
+                'admin_notifications',
+                {
+                    'type': 'send_notification',
+                    'message': 'پیام جدید از یک کاربر',
+                    'room_id': self.room_id,
+                    'content': message_content[:50]
+                }
+            )
+            
     async def handle_typing(self, data):
         is_typing = bool(data.get('is_typing', True))
-        print('is_typing...')
         await self.channel_layer.group_send(
         self.room_group_name,
         {
@@ -139,3 +149,33 @@ class AdminChatConsumer(BaseChatConsumer):
 
     def get_sender_user(self):
         return self.admin_user 
+
+class AdminNotificationConsumer(AsyncWebsocketConsumer):
+    async def connect(self):
+        jwt_token = self.scope['url_route']['kwargs']['access_token']
+        self.group_name = 'admin_notifications'
+        user, profile= await get_admin_user_from_jwt(jwt_token)
+        
+        if not user:
+            await self.close(code=4003)
+            return
+        
+        await self.channel_layer.group_add(
+            self.group_name,
+            self.channel_name
+        )
+        await self.accept()
+        
+    async def disconnect(self, close_code):
+        await self.channel_layer.group_discard(
+            self.group_name,
+            self.channel_name
+        )
+    
+    async def send_notification(self, event):
+        await self.send(text_data=json.dumps({
+            'type': 'notification',
+            'message': event['message'],
+            'room_id': event['room_id'],
+            'content': event['content']
+        }))
