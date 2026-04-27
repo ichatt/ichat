@@ -1,7 +1,8 @@
 import { useEffect } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
 import ThemeToggle from "../ui/ThemeToggle";
-import Toast from "../ui/Toast";
+import AdminProfileWidget from "../ui/AdminProfileWidget";
+import AdminStatusToggle from "../ui/AdminStatusToggle.tsx";
 
 export default function MainLayout() {
   const navigate = useNavigate();
@@ -35,8 +36,6 @@ export default function MainLayout() {
       console.log(" New Notification Received:", data);
 
       showNotification(data.message, data.content);
-      // const audio = new Audio('/pop.mp3');
-      // audio.play();
     };
 
     socket.onerror = (error) => {
@@ -59,10 +58,13 @@ export default function MainLayout() {
 
   return (
     <>
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-300">
+      <div className="min-h-screen bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-300">
         <header className="p-4 flex justify-between items-center bg-white/40 dark:bg-slate-900/40 backdrop-blur-md border-b border-white/50 dark:border-slate-700/50 sticky top-0 z-50">
-          <h1 className="font-bold text-lg">پنل مدیریت</h1>
-          <ThemeToggle />
+          <AdminProfileWidget />
+          <div className="flex gap-5 justify-center items-center">
+            <ThemeToggle />
+            <AdminStatusToggle />
+          </div>
         </header>
 
         <main className="p-4 md:p-8">

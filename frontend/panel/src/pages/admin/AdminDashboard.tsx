@@ -195,9 +195,9 @@ export default function AdminDashboard() {
               data.last_sessions.map((session) => (
                 <div
                   key={session.id}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-2xl bg-[#f6f6f6] dark:bg-slate-800/40 hover:bg-white/60 dark:hover:bg-slate-800/60 border border-white/30 dark:border-slate-700/30 transition-all gap-4"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-2xl bg-white dark:bg-slate-800/40 hover:bg-white/60 dark:hover:bg-slate-800/60 border border-white/30 dark:border-slate-700/30 transition-all gap-4"
                 >
-                  <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-4 flex-col md:flex-row align-center justify-center">
                     <div
                       className={`px-3 py-1 rounded-full text-[10px] font-bold ${getStatusColor(session.status)} shadow-sm`}
                     >
@@ -207,7 +207,7 @@ export default function AdminDashboard() {
                           ? "در انتظار"
                           : "بسته شده"}
                     </div>
-                    <div>
+                    <div className="text-center md:text-right">
                       <h4 className="font-bold text-slate-800 dark:text-slate-200">
                         {session.visitor_name}
                       </h4>
@@ -216,7 +216,7 @@ export default function AdminDashboard() {
                       </p>
                     </div>
                   </div>
-                  <div className="text-xs font-medium text-slate-400 dark:text-slate-500 sm:text-left">
+                  <div className="text-xs font-medium text-center md:text-right text-slate-400 dark:text-slate-500 sm:text-left">
                     {new Date(session.created_at).toLocaleString("fa-IR")}
                   </div>
                 </div>
