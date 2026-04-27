@@ -32,77 +32,93 @@ const tabs = [
   { id: "closed", label: "بسته شده", color: "bg-slate-500" },
 ];
 
+// animation variants
+const containerVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
+};
+
+const listItemVariants = {
+  hidden: { opacity: 0, y: 1, filter: "blur(10px)" },
+  visible: {
+    opacity: 1,
+    y: 0,
+    filter: "blur(0px)",
+    transition: { duration: 0.5, ease: "easeInOut" },
+  },
+};
+
 export default function AdminChatList() {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<"waiting" | "active" | "closed">(
-    "active",
-  );
+  const SOCKET_BASE_URL = import.meta.env.VITE_SOCKET_BASE_URL;
 
+  // --- states ---
+  const [activeTab, setActiveTab] = useState<"waiting" | "active" | "closed">("active");
   const [allChats, setAllChats] = useState<ChatSession[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [alert, setAlert] = useState({
-    show: false,
-    message: "",
-    type: "info",
-  });
   const [selectedChat, setSelectedChat] = useState<ChatSession | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState("");
   const [isVisitorTyping, setIsVisitorTyping] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(4); // show 4 items initially
+  const [loading, setLoading] = useState(false);
 
-  const typingTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const SOCKET_BASE_URL = import.meta.env.VITE_SOCKET_BASE_URL;
+  // ui states
+  const [alert, setAlert] = useState({ show: false, message: "", type: "info" });
+  const [toast, setToast] = useState({ show: false, type: "success", message: "" });
+  const [deleteModal, setDeleteModal] = useState({ show: false, chatId: null as string | null });
 
-  const [deleteModal, setDeleteModal] = useState({
-    show: false,
-    chatId: null as string | null,
-  });
-  const [toast, setToast] = useState({
-    show: false,
-    type: "success",
-    message: "",
-  });
-
+  // --- refs ---
   const ws = useRef<WebSocket | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const chatListRef = useRef<HTMLDivElement>(null);
+  const chatScrollRef = useRef<HTMLDivElement>(null);
+  
   const selectedChatIdRef = useRef<string | null>(null);
+  const typingTimerRef = useRef<NodeJS.Timeout | null>(null);
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  const containerVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
-  };
-
-  const listItemVariants = {
-    hidden: { opacity: 0, x: -10 },
-    visible: { opacity: 1, x: 0 },
-  };
-
+  // keep selected chat id updated for callbacks
   useEffect(() => {
     selectedChatIdRef.current = selectedChat?.id || null;
   }, [selectedChat]);
 
+  // infinite scroll logic
+  useEffect(() => {
+    const el = chatListRef.current;
+    if (!el) return;
+
+    const handleScroll = () => {
+      // load more when reaching the bottom
+      const isBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 50;
+      if (isBottom) {
+        setVisibleCount((prev) => prev + 4);
+      }
+    };
+
+    el.addEventListener("scroll", handleScroll);
+    return () => el.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  // auto scroll to newest message
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, isVisitorTyping]);
+
+  // fetch chat lists
   const fetchChats = async (showLoading = false) => {
     try {
       if (showLoading) setLoading(true);
 
       const res = await http.get(`/chat/get-sessions`);
-
-      const unreadStatus = JSON.parse(
-        localStorage.getItem("unread_chats") || "{}",
-      );
-      const savedLastMessages = JSON.parse(
-        localStorage.getItem("last_messages") || "{}",
-      );
-
+      const unreadStatus = JSON.parse(localStorage.getItem("unread_chats") || "{}");
+      const savedLastMessages = JSON.parse(localStorage.getItem("last_messages") || "{}");
       const items = res.data?.items || res.data || [];
 
       const processedChats = items.map((chat: ChatSession) => {
         const isNewMessage = savedLastMessages[chat.id] !== chat.last_message;
         let hasNew = unreadStatus[chat.id] || false;
 
-        if (isNewMessage && selectedChatIdRef.current !== chat.id)
-          hasNew = true;
+        if (isNewMessage && selectedChatIdRef.current !== chat.id) hasNew = true;
         if (selectedChatIdRef.current === chat.id) hasNew = false;
 
         savedLastMessages[chat.id] = chat.last_message;
@@ -112,27 +128,25 @@ export default function AdminChatList() {
       });
 
       const sortedChats = processedChats.sort(
-        (a, b) =>
-          new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+        (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
       );
 
       setAllChats(sortedChats);
     } catch (e) {
+      console.error(e);
     } finally {
       if (showLoading) setLoading(false);
     }
   };
 
+  // initial load & polling
   useEffect(() => {
     fetchChats(true);
     const interval = setInterval(() => fetchChats(false), 5000);
     return () => clearInterval(interval);
   }, []);
 
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, isVisitorTyping]);
-
+  // handle active chat session and websocket
   useEffect(() => {
     if (!selectedChat) {
       setMessages([]);
@@ -145,28 +159,21 @@ export default function AdminChatList() {
     setIsVisitorTyping(false);
     if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
 
-    setAllChats((prev) =>
-      prev.map((c) =>
-        c.id === selectedChat.id ? { ...c, has_new: false } : c,
-      ),
-    );
-
-    const unreadStatus = JSON.parse(
-      localStorage.getItem("unread_chats") || "{}",
-    );
+    // mark selected chat as read
+    setAllChats((prev) => prev.map((c) => (c.id === selectedChat.id ? { ...c, has_new: false } : c)));
+    const unreadStatus = JSON.parse(localStorage.getItem("unread_chats") || "{}");
     unreadStatus[selectedChat.id] = false;
     localStorage.setItem("unread_chats", JSON.stringify(unreadStatus));
 
+    // load history
     const fetchMessages = async () => {
       try {
         const res = await http.get(`chat/get-sessions/${selectedChat.id}/`);
         if (res.data && res.data.messages) {
           const sortedData = res.data.messages.sort(
-            (a, b) =>
-              new Date(a.created_at).getTime() -
-              new Date(b.created_at).getTime(),
+            (a: any, b: any) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
           );
-          const formattedMessages = res.data.messages.map((m: any) => ({
+          const formattedMessages = sortedData.map((m: any) => ({
             id: m.id.toString(),
             text: m.content,
             sender_type: m.sender_type,
@@ -182,6 +189,7 @@ export default function AdminChatList() {
 
     fetchMessages();
 
+    // init socket
     const apiKey = localStorage.getItem("api_key") || "";
     const wsUrl = `${SOCKET_BASE_URL}/chat/admin/${selectedChat.id}/${apiKey}/`;
     ws.current = new WebSocket(wsUrl);
@@ -192,17 +200,10 @@ export default function AdminChatList() {
 
         if (data.type === "typing") {
           if (data.sender_type === "visitor") {
+            setIsVisitorTyping(data.is_typing);
+            if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
             if (data.is_typing) {
-              setIsVisitorTyping(true);
-              if (typingTimeoutRef.current)
-                clearTimeout(typingTimeoutRef.current);
-              typingTimeoutRef.current = setTimeout(() => {
-                setIsVisitorTyping(false);
-              }, 2000);
-            } else {
-              setIsVisitorTyping(false);
-              if (typingTimeoutRef.current)
-                clearTimeout(typingTimeoutRef.current);
+              typingTimeoutRef.current = setTimeout(() => setIsVisitorTyping(false), 2000);
             }
           }
           return;
@@ -214,10 +215,7 @@ export default function AdminChatList() {
           id: data.id?.toString() || Date.now().toString(),
           text: data.content || data.message || data.text,
           sender_type: data.sender_type || data.sender,
-          timestamp: new Date().toLocaleTimeString("fa-IR", {
-            hour: "2-digit",
-            minute: "2-digit",
-          }),
+          timestamp: new Date().toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" }),
         };
 
         setMessages((prev) => [...prev, newMsg]);
@@ -230,119 +228,78 @@ export default function AdminChatList() {
       if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
       if (ws.current) ws.current.close();
     };
-  }, [selectedChat]);
+  }, [selectedChat, SOCKET_BASE_URL]);
 
+  // --- handlers ---
   const closeChatSession = async () => {
     if (!selectedChat) return;
     try {
       await http.post(`/chat/chat-sessions/${selectedChat.id}/close`);
-      setAlert({
-        show: true,
-        message: "گفتگو با موفقیت بسته شد.",
-        type: "success",
-      });
+      setAlert({ show: true, message: "گفتگو با موفقیت بسته شد.", type: "success" });
       setSelectedChat((prev) => (prev ? { ...prev, status: "closed" } : null));
-      setAllChats((prev) =>
-        prev.map((c) =>
-          c.id === selectedChat.id ? { ...c, status: "closed" } : c,
-        ),
-      );
+      setAllChats((prev) => prev.map((c) => (c.id === selectedChat.id ? { ...c, status: "closed" } : c)));
     } catch (error) {
-      setAlert({
-        show: true,
-        message: "خطا در بستن گفتگو، لطفاً دوباره تلاش کنید.",
-        type: "error",
-      });
+      setAlert({ show: true, message: "خطا در بستن گفتگو، لطفاً دوباره تلاش کنید.", type: "error" });
     }
   };
 
   const sendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!inputValue.trim() || !ws.current || selectedChat?.status === "closed")
-      return;
+    if (!inputValue.trim() || !ws.current || selectedChat?.status === "closed") return;
 
     const currentMessage = inputValue;
     setInputValue("");
 
     ws.current.send(
-      JSON.stringify({
-        type: "message",
-        message: currentMessage,
-        sender_type: "admin",
-      }),
+      JSON.stringify({ type: "message", message: currentMessage, sender_type: "admin" })
     );
 
     const newAdminMsg: Message = {
       id: Date.now().toString(),
       text: currentMessage,
       sender_type: "admin",
-      timestamp: new Date().toLocaleTimeString("fa-IR", {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
+      timestamp: new Date().toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" }),
     };
 
     setMessages((prev) => [...prev, newAdminMsg]);
 
+    // auto change status to active if waiting
     if (selectedChat?.status === "waiting") {
       setSelectedChat((prev) => (prev ? { ...prev, status: "active" } : prev));
-      setAllChats((prev) =>
-        prev.map((c) =>
-          c.id === selectedChat.id ? { ...c, status: "active" } : c,
-        ),
-      );
+      setAllChats((prev) => prev.map((c) => (c.id === selectedChat.id ? { ...c, status: "active" } : c)));
     }
   };
 
   const confirmDeleteChat = async () => {
     if (!deleteModal.chatId) return;
     try {
-      await http.delete(
-        `/chat/chat-session/delete?room_id=${deleteModal.chatId}`,
-      );
-      setAllChats((prev) =>
-        prev.filter((chat) => chat.id !== deleteModal.chatId),
-      );
-      setToast({
-        show: true,
-        type: "success",
-        message: "گفتگو با موفقیت حذف شد.",
-      });
+      await http.delete(`/chat/chat-session/delete?room_id=${deleteModal.chatId}`);
+      setAllChats((prev) => prev.filter((chat) => chat.id !== deleteModal.chatId));
+      setToast({ show: true, type: "success", message: "گفتگو با موفقیت حذف شد." });
     } catch (error) {
       setToast({ show: true, type: "error", message: "خطا در حذف گفتگو." });
     }
     setDeleteModal({ show: false, chatId: null });
-    setTimeout(() => {
-      setToast((prev) => ({ ...prev, show: false }));
-    }, 2500);
+    setTimeout(() => setToast((prev) => ({ ...prev, show: false })), 2500);
   };
 
-  const goToRecycleBin = () => navigate("/admin/recyclebin");
+  const sendTypingStatus = (isTyping: boolean) => {
+    if (ws.current && ws.current.readyState === WebSocket.OPEN) {
+      ws.current.send(JSON.stringify({ type: "typing", sender_type: "admin", is_typing: isTyping }));
+    }
+  };
 
-  const filteredChats = allChats.filter((chat) => chat.status === activeTab);
-
-  function handleTypingChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const value = e.target.value;
-    setInputValue(value);
+  const handleTypingChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setInputValue(e.target.value);
     if (!ws.current || ws.current.readyState !== WebSocket.OPEN) return;
+    
+    // debounce typing emit
     sendTypingStatus(true);
     if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
-    typingTimerRef.current = setTimeout(() => {
-      sendTypingStatus(false);
-    }, 1000);
-  }
+    typingTimerRef.current = setTimeout(() => sendTypingStatus(false), 1000);
+  };
 
-  function sendTypingStatus(isTyping: boolean) {
-    if (ws.current && ws.current.readyState === WebSocket.OPEN) {
-      ws.current.send(
-        JSON.stringify({
-          type: "typing",
-          sender_type: "admin",
-          is_typing: isTyping,
-        }),
-      );
-    }
-  }
+  const filteredChats = allChats.filter((chat) => chat.status === activeTab);
 
   return (
     <div className="w-full mx-auto p-3 sm:p-4 max-w-5xl">
@@ -352,11 +309,7 @@ export default function AdminChatList() {
         onCancel={() => setDeleteModal({ show: false, chatId: null })}
         onConfirm={confirmDeleteChat}
       />
-      <Toast
-        show={toast.show}
-        type={toast.type as any}
-        message={toast.message}
-      />
+      <Toast show={toast.show} type={toast.type as any} message={toast.message} />
       <Alert
         show={alert.show}
         type={alert.type as any}
@@ -379,7 +332,7 @@ export default function AdminChatList() {
                 </h2>
                 <div className="list-btns gap-3 flex">
                   <button
-                    onClick={goToRecycleBin}
+                    onClick={() => navigate("/admin/recyclebin")}
                     className="dark:text-slate-400 shadow-md text-slate-500 border dark:border-slate-700 border-slate-400 px-3 py-2 rounded-xl text-sm"
                   >
                     سطل زباله
@@ -410,66 +363,61 @@ export default function AdminChatList() {
               </div>
             </div>
 
-            <div className="p-3 sm:p-6 flex-1 overflow-y-auto">
+            <div ref={chatListRef} className="p-3 sm:p-6 flex-1 overflow-y-auto">
               <div className="space-y-3 sm:space-y-4">
                 <AnimatePresence mode="popLayout">
-                  {filteredChats.length > 0
-                    ? filteredChats.map((chat) => (
-                        <motion.div
-                          key={chat.id}
-                          variants={listItemVariants}
-                          initial="hidden"
-                          animate="visible"
-                          exit={{ opacity: 0, scale: 0.95 }}
-                          layout
-                          onClick={() => setSelectedChat(chat)}
-                          className={`group flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 rounded-2xl border transition-all cursor-pointer ${
-                            chat.has_new
-                              ? "bg-slate-200/50 dark:bg-slate-700/60 border-indigo-400 shadow-md"
-                              : "bg-slate-200/50 dark:bg-slate-800/30 border-white/40 dark:border-slate-700/40"
-                          }`}
-                        >
-                          <div className="flex items-center gap-3">
-                            <div
-                              className={`w-3 h-3 rounded-full ${tabs.find((t) => t.id === activeTab)?.color}`}
-                            />
-                            <div className="min-w-0">
-                              <h3 className="text-slate-800 dark:text-slate-200 font-bold truncate">
-                                {chat.visitor_name}
-                              </h3>
-                              <p className="text-xs text-slate-500 truncate">
-                                {chat.visitor_email}
+                  {filteredChats.length > 0 ? (
+                    filteredChats.slice(0, visibleCount).map((chat) => (
+                      <motion.div
+                        key={chat.id}
+                        variants={listItemVariants}
+                        initial="hidden"
+                        whileInView="visible"
+                        viewport={{ root: chatListRef, once: true, margin: "-10px" }} // fix scroll trigger
+                        exit={{ opacity: 0, scale: 0.10}}
+                        layout
+                        onClick={() => setSelectedChat(chat)}
+                        className={`group flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 rounded-2xl border transition-all cursor-pointer ${
+                          chat.has_new
+                            ? "bg-slate-200/50 dark:bg-slate-700/60 border-indigo-400 shadow-md"
+                            : "bg-slate-200/50 dark:bg-slate-800/30 border-white/40 dark:border-slate-700/40"
+                        }`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className={`w-3 h-3 rounded-full ${tabs.find((t) => t.id === activeTab)?.color}`} />
+                          <div className="min-w-0">
+                            <h3 className="text-slate-800 dark:text-slate-200 font-bold truncate">
+                              {chat.visitor_name}
+                            </h3>
+                            <p className="text-xs text-slate-500 truncate">{chat.visitor_email}</p>
+                            {chat.last_message && (
+                              <p className="text-sm mt-1 truncate max-w-[220px] sm:max-w-xs text-slate-600 dark:text-slate-300">
+                                {chat.last_message}
                               </p>
-                              {chat.last_message && (
-                                <p className="text-sm mt-1 truncate max-w-[220px] sm:max-w-xs text-slate-600 dark:text-slate-300">
-                                  {chat.last_message}
-                                </p>
-                              )}
-                            </div>
+                            )}
                           </div>
-                          <div className="flex items-center justify-between sm:flex-col sm:items-end gap-2 text-xs">
-                            <p className="text-slate-400">
-                              {new Date(chat.created_at).toLocaleDateString(
-                                "fa-IR",
-                              )}
-                            </p>
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setDeleteModal({ show: true, chatId: chat.id });
-                              }}
-                              className="text-rose-500 hover:text-rose-700 px-2 py-1 rounded hover:bg-rose-100 dark:hover:bg-rose-900/30"
-                            >
-                              حذف
-                            </button>
-                          </div>
-                        </motion.div>
-                      ))
-                    : !loading && (
-                        <div className="text-center py-16 text-slate-400">
-                          گفتگویی در این بخش یافت نشد.
                         </div>
-                      )}
+                        <div className="flex items-center justify-between sm:flex-col sm:items-end gap-2 text-xs">
+                          <p className="text-slate-400">
+                            {new Date(chat.created_at).toLocaleDateString("fa-IR")}
+                          </p>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setDeleteModal({ show: true, chatId: chat.id });
+                            }}
+                            className="text-rose-500 hover:text-rose-700 px-2 py-1 rounded hover:bg-rose-100 dark:hover:bg-rose-900/30"
+                          >
+                            حذف
+                          </button>
+                        </div>
+                      </motion.div>
+                    ))
+                  ) : (
+                    !loading && (
+                      <div className="text-center py-16 text-slate-400">گفتگویی در این بخش یافت نشد.</div>
+                    )
+                  )}
                 </AnimatePresence>
 
                 {loading && (
@@ -494,9 +442,7 @@ export default function AdminChatList() {
                   <h3 className="font-bold text-sm sm:text-lg truncate dark:text-slate-300">
                     {selectedChat.visitor_name}
                   </h3>
-                  <p className="text-xs text-slate-500 truncate">
-                    {selectedChat.visitor_email}
-                  </p>
+                  <p className="text-xs text-slate-500 truncate">{selectedChat.visitor_email}</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -516,10 +462,17 @@ export default function AdminChatList() {
               </div>
             </div>
 
-            <div className="flex-1 p-3 sm:p-6 overflow-y-auto flex flex-col gap-3 max-h-[500px]">
+            <div
+              ref={chatScrollRef}
+              className="flex-1 p-3 sm:p-6 overflow-y-auto flex flex-col gap-3 max-h-[450px] scroll-smooth"
+            >
               {messages.map((msg) => (
-                <div
+                <motion.div
                   key={msg.id}
+                  initial={{ opacity: 0, y: 20, filter: "blur(8px)" }}
+                  whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  transition={{ duration: 0.20 }}
+                  viewport={{ root: chatScrollRef, once: true }} // trigger on messages scroll wrapper
                   className={`flex flex-col max-w-[85%] sm:max-w-[70%] ${msg.sender_type === "admin" ? "mr-auto items-start" : "ml-auto items-end"}`}
                 >
                   <div
@@ -527,10 +480,8 @@ export default function AdminChatList() {
                   >
                     {msg.text}
                   </div>
-                  <span className="text-[10px] text-slate-400 mt-1">
-                    {msg.timestamp}
-                  </span>
-                </div>
+                  <span className="text-[10px] text-slate-400 mt-1">{msg.timestamp}</span>
+                </motion.div>
               ))}
               <AnimatePresence>
                 {isVisitorTyping && (
@@ -541,33 +492,14 @@ export default function AdminChatList() {
                     className="flex flex-col max-w-[70%] ml-auto items-end"
                   >
                     <div className="px-4 py-3 rounded-2xl bg-slate-200/50 dark:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-bl-sm border border-white/20 flex gap-1 items-center">
-                      <motion.div
-                        animate={{ y: [0, -5, 0] }}
-                        transition={{
-                          repeat: Infinity,
-                          duration: 0.6,
-                          delay: 0,
-                        }}
-                        className="w-2 h-2 bg-slate-400 dark:bg-slate-400 rounded-full"
-                      />
-                      <motion.div
-                        animate={{ y: [0, -5, 0] }}
-                        transition={{
-                          repeat: Infinity,
-                          duration: 0.6,
-                          delay: 0.2,
-                        }}
-                        className="w-2 h-2 bg-slate-400 dark:bg-slate-400 rounded-full"
-                      />
-                      <motion.div
-                        animate={{ y: [0, -5, 0] }}
-                        transition={{
-                          repeat: Infinity,
-                          duration: 0.6,
-                          delay: 0.4,
-                        }}
-                        className="w-2 h-2 bg-slate-400 dark:bg-slate-400 rounded-full"
-                      />
+                      {[0, 0.2, 0.4].map((delay, idx) => (
+                        <motion.div
+                          key={idx}
+                          animate={{ y: [0, -5, 0] }}
+                          transition={{ repeat: Infinity, duration: 0.6, delay }}
+                          className="w-2 h-2 bg-slate-400 dark:bg-slate-400 rounded-full"
+                        />
+                      ))}
                     </div>
                   </motion.div>
                 )}
@@ -586,13 +518,7 @@ export default function AdminChatList() {
                 placeholder="پیام خود را بنویسید..."
                 className="flex-1 dark:text-slate-300 dark:bg-slate-800/50 border border-[#f1f1f1] dark:border-slate-700 rounded-xl px-4 py-2"
               />
-              <Button
-                type="submit"
-                disabled={
-                  !inputValue.trim() || selectedChat.status === "closed"
-                }
-                style={{ flexBasis: "20%" }}
-              >
+              <Button type="submit" disabled={!inputValue.trim() || selectedChat.status === "closed"} style={{ flexBasis: "20%" }}>
                 ارسال
               </Button>
             </form>
