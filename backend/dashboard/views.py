@@ -31,7 +31,7 @@ def get_dashboard_info(request):
     )
     
     last_sessions = list(
-        ChatSession.objects.filter(status='waiting')
+        ChatSession.objects.filter(status='waiting', deleted=False)
         .order_by('-created_at')[:5]
         .values('id', 'status', 'visitor_name', 'visitor_email', 'site', 'created_at')
     )
