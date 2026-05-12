@@ -57,7 +57,7 @@ export default function Login() {
 
 
 
-      navigate("/admin/chats");
+      navigate("/admin");
 
       console.log("login success", res.data);
     } catch (error: any) {
