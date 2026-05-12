@@ -183,38 +183,6 @@ export default function AdminDashboard() {
           ))}
         </div>
 
-        {/* admin list */}
-        <div className="glass p-6 rounded-2xl mt-10 bg-[#00000008] shadow-xl">
-          <h2 className="font-bold text-xl mb-4">لیست مدیران</h2>
-          <div className="admin-list-wrapper flex gap-3 flex-wrap">
-          {data?.adminList?.map((admin) => (
-            <div
-              key={admin.email}
-              className="p-3 rounded-xl bg-white dark:bg-black dark:border flex justify-between items-center mb-2 gap-6 w-[350px] px-3"
-            >
-              <img
-                src={`${import.meta.env.VITE_BASE_URL}${admin.avatar}`}
-                alt="admin picture"
-                className="w-[80px] h-[80px] rounded-[50%] "
-              />
-              <div className="info-wrapper flex flex-col gap-3 mr-[-20%]">
-                <span>{admin.fullname}</span>
-                <span className="text-xs text-slate-400">{admin.email}</span>
-              </div>
-              <span
-                className={
-                  admin.status == "online"
-                    ? "text-emerald-500 font-bold"
-                    : "text-slate-500"
-                }
-              >
-                {admin.status == "online" ? "آنلاین" : "آفلاین"}
-              </span>
-            </div>
-          ))}
-          </div>
-        </div>
-
         {/* Last Sessions Table/List */}
         <motion.div
           variants={itemVariants}
@@ -270,6 +238,38 @@ export default function AdminDashboard() {
             )}
           </div>
         </motion.div>
+
+        {/* admin list */}
+        <div className="glass p-6 rounded-2xl mt-10 bg-[#00000008] shadow-xl">
+          <h2 className="font-bold text-xl mb-4">لیست مدیران</h2>
+          <div className="admin-list-wrapper flex gap-3 flex-wrap">
+            {data?.adminList?.map((admin) => (
+              <div
+                key={admin.email}
+                className="p-3 rounded-xl bg-white dark:bg-black dark:border flex justify-between items-center mb-2 gap-6 w-[350px] px-3"
+              >
+                <img
+                  src={`${import.meta.env.VITE_BASE_URL}${admin.avatar}`}
+                  alt="admin picture"
+                  className="w-[80px] h-[80px] rounded-[50%] "
+                />
+                <div className="info-wrapper flex flex-col gap-3 mr-[-20%]">
+                  <span>{admin.fullname}</span>
+                  <span className="text-xs text-slate-400">{admin.email}</span>
+                </div>
+                <span
+                  className={
+                    admin.status == "online"
+                      ? "text-emerald-500 font-bold"
+                      : "text-slate-500"
+                  }
+                >
+                  {admin.status == "online" ? "آنلاین" : "آفلاین"}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
       </motion.div>
     </div>
   );
