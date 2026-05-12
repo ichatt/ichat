@@ -53,6 +53,8 @@ export default class ChatWidget {
                 --cw-msg-received: rgba(243, 244, 246, 0.8);
                 --cw-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
                 --cw-icon-color: #4b5563;
+                --cw-wrapper-bg: #f1f1f1;
+                --cw-input-text: #1f2937 ; 
             }
             
             .cw-dark-theme {
@@ -65,6 +67,7 @@ export default class ChatWidget {
                 --cw-msg-received: rgba(55, 65, 81, 0.8);
                 --cw-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
                 --cw-icon-color: #d1d5db;
+                --cw-wrapper-bg: rgb(5 10 22 / 82%);
             }
 
             .cw-hidden { display: none !important; }
@@ -98,6 +101,7 @@ export default class ChatWidget {
             .cw-launcher svg { width: 32px; height: 32px; fill: white; transition: transform 0.3s ease; }
                 .message-wrapper {
                 min-height : 400px;
+                background: var(--cw-wrapper-bg);
               }
             .cw-window {
                width: max-content;
@@ -271,7 +275,7 @@ export default class ChatWidget {
                 outline: none;
                 font-size: 14px;
                 font-family: inherit;
-                background: rgba(255, 255, 255, 0.1);
+                background: whitesmoke;
                 color: var(--cw-text);
             }
             .cw-input:focus { border-color: var(--cw-primary); }
@@ -412,23 +416,36 @@ export default class ChatWidget {
               min-height : 400px !important
             }
 
-            .cw-window {
-              width: 100vw !important;
-              height: max-content !important;
-              max-width: 100vw !important;
-              max-height: max-content !important;
-              border-radius: 0 !important;
-              top: 0;
-              right: 0;
-              left: 0;
-              position: fixed;
-              inset: 0;
-              width: 100vw;
-              height: 100dvh;
-              border-radius: 0;
-              transform: none;
-  
+            .message-wrapper 
+            {
+                flex: 1;
+                height: 100%;
+                overflow-y: auto;
             }
+
+            .cw-window {
+              position: fixed !important;
+              inset: 0 !important;
+
+              width: 100vw !important;
+              height: 100% !important;
+
+              max-width: 100vw !important;
+              max-height: 100dvh !important;
+
+              border-radius: 0 !important;
+              right: 0 !important;
+              left: 0 !important;
+              top: 0 !important;
+              bottom: 0 !important;
+
+              transform: none !important;
+
+              display: flex;
+              flex-direction: column;
+              justify-content: end !important; 
+            }
+
               
             .cw-window.cw-active {
                 transform: none;
@@ -453,6 +470,10 @@ export default class ChatWidget {
             }
   
           }
+            .disabled-box {
+            pointer-events: none;
+            opacity: 0.7; 
+            }
             `;
     document.head.appendChild(style);
   }
@@ -767,6 +788,22 @@ export default class ChatWidget {
           this._showAdminTyping(data.is_typing);
         }
         return;
+      }
+      if (data.type === "closed") {
+        console.log("closed");
+
+        this.elements.input.value = "";
+        this.elements.input.placeholder = "مکالمه بسته شد";
+
+        this.elements.input.disabled = true;
+
+        if (this.elements.sendBtn) {
+          this.elements.sendBtn.disabled = true;
+          this.elements.sendBtn.style.opacity = "0.5";
+        }
+
+        this.elements.inputArea &&
+          this.elements.inputArea.classList.add("disabled-box");
       }
 
       if (data.message && data.sender_type !== this.userType) {
