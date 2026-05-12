@@ -52,7 +52,7 @@ export default class ChatWidget {
         --cw-primary-rgb: 124, 58, 237;
         --cw-surface: rgba(255, 255, 255, 0.58);
         --cw-surface-strong: rgba(255, 255, 255, 0.72);
-        --cw-surface-soft: rgba(255, 255, 255, 0.38);
+        --cw-surface-soft: rgb(226 222 222 / 32%);
         --cw-border: rgba(255, 255, 255, 0.42);
         --cw-border-soft: rgba(255, 255, 255, 0.22);
         --cw-text: #111827;
@@ -78,7 +78,7 @@ export default class ChatWidget {
         --cw-border: rgba(255, 255, 255, 0.12);
         --cw-border-soft: rgba(255, 255, 255, 0.08);
         --cw-text: #f9fafb;
-        --cw-text-muted: #9ca3af;
+        --cw-text-muted: #ebebebff;
         --cw-input-bg: rgba(255, 255, 255, 0.06);
         --cw-msg-received: rgba(255, 255, 255, 0.08);
         --cw-shadow: 0 28px 90px rgba(0, 0, 0, 0.42);
@@ -1093,20 +1093,6 @@ export default class ChatWidget {
           this._showAdminTyping(data.is_typing);
         }
         return;
-      }
-
-      if (data.type === "closed") {
-        this.elements.input.value = "";
-        this.elements.input.placeholder = "مکالمه بسته شد";
-        this.elements.input.disabled = true;
-
-        if (this.elements.sendBtn) {
-          this.elements.sendBtn.disabled = true;
-          this.elements.sendBtn.style.opacity = "0.5";
-        }
-
-        this.elements.inputArea &&
-          this.elements.inputArea.classList.add("disabled-box");
       }
 
       if (data.message && data.sender_type !== this.userType) {
