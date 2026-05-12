@@ -80,7 +80,7 @@ export default function AdminChatList() {
     chatId: null as string | null,
   });
 
-  // --- refs ---
+  // refs
   const ws = useRef<WebSocket | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatListRef = useRef<HTMLDivElement>(null);
@@ -123,9 +123,9 @@ export default function AdminChatList() {
       if (showLoading) setLoading(true);
 
       const res = await http.get(`/chat/get-sessions`);
-      const unreadStatus = JSON.parse(
-        localStorage.getItem("unread_chats") || "{}",
-      );
+      // const unreadStatus = JSON.parse(
+      //   localStorage.getItem("unread_chats") || "{}",
+      // );
       const savedLastMessages = JSON.parse(
         localStorage.getItem("last_messages") || "{}",
       );
@@ -133,16 +133,17 @@ export default function AdminChatList() {
 
       const processedChats = items.map((chat: ChatSession) => {
         const isNewMessage = savedLastMessages[chat.id] !== chat.last_message;
-        let hasNew = unreadStatus[chat.id] || false;
+        // let hasNew = unreadStatus[chat.id] || false;
 
         if (isNewMessage && selectedChatIdRef.current !== chat.id)
-          hasNew = true;
-        if (selectedChatIdRef.current === chat.id) hasNew = false;
+          // hasNew = true;
+        // if (selectedChatIdRef.current === chat.id) hasNew = false;
 
         savedLastMessages[chat.id] = chat.last_message;
-        unreadStatus[chat.id] = hasNew;
+        // unreadStatus[chat.id] = hasNew;
 
-        return { ...chat, has_new: hasNew };
+        // return { ...chat, has_new: hasNew };
+        return { ...chat };
       });
 
       const sortedChats = processedChats.sort(
@@ -184,11 +185,11 @@ export default function AdminChatList() {
         c.id === selectedChat.id ? { ...c, has_new: false } : c,
       ),
     );
-    const unreadStatus = JSON.parse(
-      localStorage.getItem("unread_chats") || "{}",
-    );
-    unreadStatus[selectedChat.id] = false;
-    localStorage.setItem("unread_chats", JSON.stringify(unreadStatus));
+    // const unreadStatus = JSON.parse(
+    //   localStorage.getItem("unread_chats") || "{}",
+    // );
+    // unreadStatus[selectedChat.id] = false;
+    // localStorage.setItem("unread_chats", JSON.stringify(unreadStatus));
 
     // load history
     const fetchMessages = async () => {

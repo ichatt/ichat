@@ -11,10 +11,6 @@ interface LoginForm {
   password: string;
 }
 
-// const SOCKET_BASE_URL = import.meta.env.VITE_SOCKET_BASE_URL;
-
-// SOCKET_BASE_URL.
-
 export default function Login() {
   const [form, setForm] = useState<LoginForm>({ username: "", password: "" });
   const [isLoading, setIsLoading] = useState(false);
