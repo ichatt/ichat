@@ -25,6 +25,11 @@ export default class ChatWidget {
     this.messageQueue = [];
     this.typingInterval = null;
 
+    this.validators = {
+      name: /^[\u0600-\u06FFa-zA-Z\s]{3,50}$/,
+      email: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,
+    };
+
     this._init();
   }
 
@@ -474,6 +479,73 @@ export default class ChatWidget {
             pointer-events: none;
             opacity: 0.7; 
             }
+
+            // custom alert
+            .cw-form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+          }
+
+          .cw-input-error {
+            border-color: #ef4444 !important;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+          }
+
+          .cw-error-text {
+            min-height: 18px;
+            font-size: 12px;
+            color: #ef4444;
+            padding-right: 4px;
+            line-height: 1.4;
+          }
+
+          .cw-alert {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            line-height: 1.7;
+            margin-bottom: 8px;
+            animation: cw-fade-in 0.25s ease;
+          }
+
+          .cw-alert-error {
+            background: rgba(239, 68, 68, 0.10);
+            color: #b91c1c;
+            border: 1px solid rgba(239, 68, 68, 0.25);
+          }
+
+          .cw-alert-success {
+            background: rgba(34, 197, 94, 0.10);
+            color: #166534;
+            border: 1px solid rgba(34, 197, 94, 0.25);
+          }
+
+          .cw-alert-icon {
+            font-size: 16px;
+            line-height: 1.2;
+            margin-top: 1px;
+          }
+
+          .cw-global-alert {
+            margin-bottom: 12px;
+          }
+
+          .cw-dark-theme .cw-alert-error {
+            background: rgba(239, 68, 68, 0.16);
+            color: #fca5a5;
+            border-color: rgba(239, 68, 68, 0.35);
+          }
+
+          .cw-dark-theme .cw-alert-success {
+            background: rgba(34, 197, 94, 0.16);
+            color: #86efac;
+            border-color: rgba(34, 197, 94, 0.35);
+          }
+
             `;
     document.head.appendChild(style);
   }
@@ -506,11 +578,23 @@ export default class ChatWidget {
                     </p>
 
                 <div class="cw-auth-form cw-hidden" id="cw-auth-form">
+                    <div id="cw-global-alert"></div>
+
                     <p>جهت شروع گفتگو لطفا اطلاعات زیر را تکمیل نمایید:</p>
-                    <input type="text" id="cw-auth-name" class="cw-auth-input" placeholder="نام و نام خانوادگی">
-                    <input type="email" id="cw-auth-email" class="cw-auth-input" placeholder="ایمیل (اختیاری)" dir="ltr">
+
+                    <div class="cw-form-group">
+                        <input type="text" id="cw-auth-name" class="cw-auth-input" placeholder="نام و نام خانوادگی">
+                        <div class="cw-error-text" id="cw-name-error"></div>
+                    </div>
+
+                    <div class="cw-form-group">
+                        <input type="email" id="cw-auth-email" class="cw-auth-input" placeholder="ایمیل (اختیاری)" dir="ltr">
+                        <div class="cw-error-text" id="cw-email-error"></div>
+                    </div>
+
                     <button id="cw-auth-submit" class="cw-auth-btn">شروع گفتگو</button>
                 </div>
+
 
                 <div class="message-wrapper">
                   <div class="cw-messages cw-hidden" id="cw-messages"></div>
@@ -560,6 +644,9 @@ export default class ChatWidget {
       typing: container.querySelector("#cw-typing"),
       wrapper: container.querySelector(".message-wrapper"),
       closeBtn: container.querySelector("#cw-close-btn"),
+      globalAlert: container.querySelector("#cw-global-alert"),
+      nameError: container.querySelector("#cw-name-error"),
+      emailError: container.querySelector("#cw-email-error"),
     };
   }
 
@@ -584,6 +671,60 @@ export default class ChatWidget {
     this.elements.closeBtn.addEventListener("click", () => {
       this._toggle();
     });
+
+    this.elements.authName.addEventListener("input", () => {
+  const value = this.elements.authName.value.trim();
+
+  if (!value) {
+    this._setFieldError(
+      this.elements.authName,
+      this.elements.nameError,
+      "لطفاً نام و نام خانوادگی خود را وارد کنید."
+    );
+    return;
+  }
+
+  if (value.length < 3) {
+    this._setFieldError(
+      this.elements.authName,
+      this.elements.nameError,
+      "نام باید حداقل ۳ کاراکتر باشد."
+    );
+    return;
+  }
+
+  if (!this.validators.name.test(value)) {
+    this._setFieldError(
+      this.elements.authName,
+      this.elements.nameError,
+      "نام فقط می‌تواند شامل حروف فارسی، انگلیسی و فاصله باشد."
+    );
+    return;
+  }
+
+  this._clearFieldError(this.elements.authName, this.elements.nameError);
+});
+
+this.elements.authEmail.addEventListener("input", () => {
+  const value = this.elements.authEmail.value.trim();
+
+  if (!value) {
+    this._clearFieldError(this.elements.authEmail, this.elements.emailError);
+    return;
+  }
+
+  if (!this.validators.email.test(value)) {
+    this._setFieldError(
+      this.elements.authEmail,
+      this.elements.emailError,
+      "فرمت ایمیل صحیح نیست."
+    );
+    return;
+  }
+
+  this._clearFieldError(this.elements.authEmail, this.elements.emailError);
+});
+
   }
 
   async _checkAuth() {
@@ -613,43 +754,49 @@ export default class ChatWidget {
     }
   }
 
-  async _submitAuthForm() {
-    const name = this.elements.authName.value.trim();
-    const email = this.elements.authEmail.value.trim();
-    const site = window.location.hostname;
+async _submitAuthForm() {
+  const name = this.elements.authName.value.trim();
+  const email = this.elements.authEmail.value.trim();
+  const site = window.location.hostname;
 
-    if (!name) {
-      alert("لطفا نام خود را وارد کنید.");
-      return;
-    }
+  const isValid = this._validateAuthForm();
+  if (!isValid) {
+    this._showCustomAlert("لطفاً خطاهای فرم را بررسی و اصلاح کنید.", "error");
+    return;
+  }
 
-    this.elements.authSubmitBtn.disabled = true;
-    this.elements.authSubmitBtn.textContent = "در حال اتصال...";
+  this.elements.authSubmitBtn.disabled = true;
+  this.elements.authSubmitBtn.textContent = "در حال اتصال...";
 
-    try {
-      const response = await fetch(this.apiUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, site }),
-      });
+  try {
+    const response = await fetch(this.apiUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, email, site }),
+    });
 
-      if (response.ok) {
-        const data = await response.json();
-        this._handleAuthSuccess(data);
+    if (response.ok) {
+      const data = await response.json();
+      this._handleAuthSuccess(data);
+      this._showCustomAlert("گفتگو با موفقیت آغاز شد.", "success");
 
-        if (this.isOpen) this._connect();
-      } else {
-        alert("خطا در برقراری ارتباط با سرور. لطفا مجددا تلاش کنید.");
-        this.elements.authSubmitBtn.disabled = false;
-        this.elements.authSubmitBtn.textContent = "شروع گفتگو";
-      }
-    } catch (error) {
-      console.error(error);
-      alert("خطا در برقراری ارتباط با سرور.");
+      if (this.isOpen) this._connect();
+    } else {
+      this._showCustomAlert(
+        "خطا در برقراری ارتباط با سرور. لطفاً مجدداً تلاش کنید.",
+        "error"
+      );
       this.elements.authSubmitBtn.disabled = false;
       this.elements.authSubmitBtn.textContent = "شروع گفتگو";
     }
+  } catch (error) {
+    console.error(error);
+    this._showCustomAlert("ارتباط با سرور برقرار نشد.", "error");
+    this.elements.authSubmitBtn.disabled = false;
+    this.elements.authSubmitBtn.textContent = "شروع گفتگو";
   }
+}
+
 
   _handleAuthSuccess(data) {
     this.visitorToken = data.visitor_token;
@@ -866,6 +1013,90 @@ export default class ChatWidget {
     } else {
       this._stopTyping();
     }
+  }
+
+  // validation
+  _showCustomAlert(message, type = "error") {
+    if (!this.elements.globalAlert) return;
+
+    const icon = type === "error" ? "⚠️" : "✅";
+
+    this.elements.globalAlert.innerHTML = `
+    <div class="cw-alert cw-alert-${type} cw-global-alert">
+      <span class="cw-alert-icon">${icon}</span>
+      <span>${message}</span>
+    </div>
+  `;
+
+    clearTimeout(this._alertTimeout);
+    this._alertTimeout = setTimeout(() => {
+      if (this.elements.globalAlert) {
+        this.elements.globalAlert.innerHTML = "";
+      }
+    }, 4000);
+  }
+
+  _clearFieldError(inputEl, errorEl) {
+    if (inputEl) inputEl.classList.remove("cw-input-error");
+    if (errorEl) errorEl.textContent = "";
+  }
+
+  _setFieldError(inputEl, errorEl, message) {
+    if (inputEl) inputEl.classList.add("cw-input-error");
+    if (errorEl) errorEl.textContent = message;
+  }
+
+  _clearAuthErrors() {
+    this._clearFieldError(this.elements.authName, this.elements.nameError);
+    this._clearFieldError(this.elements.authEmail, this.elements.emailError);
+
+    if (this.elements.globalAlert) {
+      this.elements.globalAlert.innerHTML = "";
+    }
+  }
+
+  _validateAuthForm() {
+    const name = this.elements.authName.value.trim();
+    const email = this.elements.authEmail.value.trim();
+
+    let isValid = true;
+    this._clearAuthErrors();
+
+    // name validation
+    if (!name) {
+      this._setFieldError(
+        this.elements.authName,
+        this.elements.nameError,
+        "لطفاً نام و نام خانوادگی خود را وارد کنید.",
+      );
+      isValid = false;
+    } else if (name.length < 3) {
+      this._setFieldError(
+        this.elements.authName,
+        this.elements.nameError,
+        "نام باید حداقل ۳ کاراکتر باشد.",
+      );
+      isValid = false;
+    } else if (!this.validators.name.test(name)) {
+      this._setFieldError(
+        this.elements.authName,
+        this.elements.nameError,
+        "نام فقط می‌تواند شامل حروف فارسی، انگلیسی و فاصله باشد.",
+      );
+      isValid = false;
+    }
+
+    // email validation
+    if (email && !this.validators.email.test(email)) {
+      this._setFieldError(
+        this.elements.authEmail,
+        this.elements.emailError,
+        "فرمت ایمیل صحیح نیست.",
+      );
+      isValid = false;
+    }
+
+    return isValid;
   }
 
   _handleSend() {
