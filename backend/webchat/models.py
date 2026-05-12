@@ -12,7 +12,7 @@ class ChatSession(models.Model):
     ]
     
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    visitor_token = models.CharField(max_length=64, unique=True, db_index=True)
+    visitor_token = models.CharField(max_length=92, unique=True, db_index=True)
     visitor_name = models.CharField(max_length=100, blank=True, null=True)
     visitor_email = models.EmailField(blank=True, null=True)
     visitor_ip = models.GenericIPAddressField(null=True, blank=True)

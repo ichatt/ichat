@@ -17,6 +17,13 @@ class BaseChatConsumer(AsyncWebsocketConsumer):
         )
         await self.accept()
         
+    @database_sync_to_async
+    def get_chat_session(self, id):
+        room = ChatSession.objects.get(id=id)
+        if room.status == 'closed':
+            room.status = 'waiting'
+            room.save(update_fields=['status'])
+        
     async def handle_message(self, data):
         message_content = data.get('message', '').strip()
         if not message_content:
@@ -47,6 +54,9 @@ class BaseChatConsumer(AsyncWebsocketConsumer):
                 }
             )
             
+        if self.sender_type == 'visitor':
+            await self.get_chat_session(self.room_id)
+            
     async def handle_typing(self, data):
         is_typing = bool(data.get('is_typing', True))
         await self.channel_layer.group_send(
@@ -67,6 +77,7 @@ class BaseChatConsumer(AsyncWebsocketConsumer):
             
     async def receive(self, text_data):
         data = json.loads(text_data)
+        
         message_type = data.get('type')
         
         if message_type == 'typing':
@@ -79,7 +90,7 @@ class BaseChatConsumer(AsyncWebsocketConsumer):
     @database_sync_to_async
     def save_message(self, content):
         try:
-            session = ChatSession.objects.get(id=self.room_id, status__in=['waiting', 'active'])
+            session = ChatSession.objects.get(id=self.room_id, status__in=['waiting', 'active', 'closed'])
             if session.status == 'waiting' and self.sender_type == 'admin':
                 session.status = 'active'
                 session.save(update_fields=['status'])
