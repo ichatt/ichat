@@ -673,58 +673,60 @@ export default class ChatWidget {
     });
 
     this.elements.authName.addEventListener("input", () => {
-  const value = this.elements.authName.value.trim();
+      const value = this.elements.authName.value.trim();
 
-  if (!value) {
-    this._setFieldError(
-      this.elements.authName,
-      this.elements.nameError,
-      "لطفاً نام و نام خانوادگی خود را وارد کنید."
-    );
-    return;
-  }
+      if (!value) {
+        this._setFieldError(
+          this.elements.authName,
+          this.elements.nameError,
+          "لطفاً نام و نام خانوادگی خود را وارد کنید.",
+        );
+        return;
+      }
 
-  if (value.length < 3) {
-    this._setFieldError(
-      this.elements.authName,
-      this.elements.nameError,
-      "نام باید حداقل ۳ کاراکتر باشد."
-    );
-    return;
-  }
+      if (value.length < 3) {
+        this._setFieldError(
+          this.elements.authName,
+          this.elements.nameError,
+          "نام باید حداقل ۳ کاراکتر باشد.",
+        );
+        return;
+      }
 
-  if (!this.validators.name.test(value)) {
-    this._setFieldError(
-      this.elements.authName,
-      this.elements.nameError,
-      "نام فقط می‌تواند شامل حروف فارسی، انگلیسی و فاصله باشد."
-    );
-    return;
-  }
+      if (!this.validators.name.test(value)) {
+        this._setFieldError(
+          this.elements.authName,
+          this.elements.nameError,
+          "نام فقط می‌تواند شامل حروف فارسی، انگلیسی و فاصله باشد.",
+        );
+        return;
+      }
 
-  this._clearFieldError(this.elements.authName, this.elements.nameError);
-});
+      this._clearFieldError(this.elements.authName, this.elements.nameError);
+    });
 
-this.elements.authEmail.addEventListener("input", () => {
-  const value = this.elements.authEmail.value.trim();
+    this.elements.authEmail.addEventListener("input", () => {
+      const value = this.elements.authEmail.value.trim();
 
-  if (!value) {
-    this._clearFieldError(this.elements.authEmail, this.elements.emailError);
-    return;
-  }
+      if (!value) {
+        this._clearFieldError(
+          this.elements.authEmail,
+          this.elements.emailError,
+        );
+        return;
+      }
 
-  if (!this.validators.email.test(value)) {
-    this._setFieldError(
-      this.elements.authEmail,
-      this.elements.emailError,
-      "فرمت ایمیل صحیح نیست."
-    );
-    return;
-  }
+      if (!this.validators.email.test(value)) {
+        this._setFieldError(
+          this.elements.authEmail,
+          this.elements.emailError,
+          "فرمت ایمیل صحیح نیست.",
+        );
+        return;
+      }
 
-  this._clearFieldError(this.elements.authEmail, this.elements.emailError);
-});
-
+      this._clearFieldError(this.elements.authEmail, this.elements.emailError);
+    });
   }
 
   async _checkAuth() {
@@ -754,49 +756,48 @@ this.elements.authEmail.addEventListener("input", () => {
     }
   }
 
-async _submitAuthForm() {
-  const name = this.elements.authName.value.trim();
-  const email = this.elements.authEmail.value.trim();
-  const site = window.location.hostname;
+  async _submitAuthForm() {
+    const name = this.elements.authName.value.trim();
+    const email = this.elements.authEmail.value.trim();
+    const site = window.location.hostname;
 
-  const isValid = this._validateAuthForm();
-  if (!isValid) {
-    this._showCustomAlert("لطفاً خطاهای فرم را بررسی و اصلاح کنید.", "error");
-    return;
-  }
+    const isValid = this._validateAuthForm();
+    if (!isValid) {
+      this._showCustomAlert("لطفاً خطاهای فرم را بررسی و اصلاح کنید.", "error");
+      return;
+    }
 
-  this.elements.authSubmitBtn.disabled = true;
-  this.elements.authSubmitBtn.textContent = "در حال اتصال...";
+    this.elements.authSubmitBtn.disabled = true;
+    this.elements.authSubmitBtn.textContent = "در حال اتصال...";
 
-  try {
-    const response = await fetch(this.apiUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, email, site }),
-    });
+    try {
+      const response = await fetch(this.apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, site }),
+      });
 
-    if (response.ok) {
-      const data = await response.json();
-      this._handleAuthSuccess(data);
-      this._showCustomAlert("گفتگو با موفقیت آغاز شد.", "success");
+      if (response.ok) {
+        const data = await response.json();
+        this._handleAuthSuccess(data);
+        this._showCustomAlert("گفتگو با موفقیت آغاز شد.", "success");
 
-      if (this.isOpen) this._connect();
-    } else {
-      this._showCustomAlert(
-        "خطا در برقراری ارتباط با سرور. لطفاً مجدداً تلاش کنید.",
-        "error"
-      );
+        if (this.isOpen) this._connect();
+      } else {
+        this._showCustomAlert(
+          "خطا در برقراری ارتباط با سرور. لطفاً مجدداً تلاش کنید.",
+          "error",
+        );
+        this.elements.authSubmitBtn.disabled = false;
+        this.elements.authSubmitBtn.textContent = "شروع گفتگو";
+      }
+    } catch (error) {
+      console.error(error);
+      this._showCustomAlert("ارتباط با سرور برقرار نشد.", "error");
       this.elements.authSubmitBtn.disabled = false;
       this.elements.authSubmitBtn.textContent = "شروع گفتگو";
     }
-  } catch (error) {
-    console.error(error);
-    this._showCustomAlert("ارتباط با سرور برقرار نشد.", "error");
-    this.elements.authSubmitBtn.disabled = false;
-    this.elements.authSubmitBtn.textContent = "شروع گفتگو";
   }
-}
-
 
   _handleAuthSuccess(data) {
     this.visitorToken = data.visitor_token;
