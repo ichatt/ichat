@@ -5,8 +5,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @font-face {
-  font-family: sahel;
-  src: url('./../assets/fonts/fonts/Sahel-Black.ttf');
+  font-family: pelak;
+  src: url('./../assets/fonts/fonts/pelak/PelakFA-Medium.woff2');
 }
 
 @font-face {
@@ -20,7 +20,7 @@
 }
 
 *{
-  font-family: sahel2;
+  font-family: pelak;
   direction: rtl
 }
 
