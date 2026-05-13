@@ -113,7 +113,7 @@ export default function Login() {
       <form onSubmit={handleSubmit} className="space-y-6">
         <motion.div variants={itemVariants}>
           <Input
-            label="آدرس ایمیل"
+            label="ایمیل یا نام کاربری"
             name="username"
             type="text"
             placeholder="name@example.com"
