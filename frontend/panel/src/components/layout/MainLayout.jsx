@@ -3,6 +3,7 @@ import { Outlet, useNavigate } from "react-router-dom";
 import ThemeToggle from "../ui/ThemeToggle";
 import AdminProfileWidget from "../ui/AdminProfileWidget";
 import AdminStatusToggle from "../ui/AdminStatusToggle.tsx";
+import LogoutButton from "./../../pages/auth/Logout.tsx";
 
 export default function MainLayout() {
   const navigate = useNavigate();
@@ -37,10 +38,9 @@ export default function MainLayout() {
       const activeChatId = localStorage.getItem("active_chat_id");
       console.log(activeChatId);
       console.log(data);
-      
-      
+
       if (data.room_id && data.room_id === activeChatId) {
-        return; 
+        return;
       }
 
       showNotification(data.message, data.content);
@@ -72,6 +72,7 @@ export default function MainLayout() {
           <div className="flex gap-5 justify-center items-center">
             <ThemeToggle />
             <AdminStatusToggle />
+            <LogoutButton />
           </div>
         </header>
 
