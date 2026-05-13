@@ -33,7 +33,15 @@ export default function MainLayout() {
 
     socket.onmessage = (event) => {
       const data = JSON.parse(event.data);
-      console.log(" New Notification Received:", data);
+
+      const activeChatId = localStorage.getItem("active_chat_id");
+      console.log(activeChatId);
+      console.log(data);
+      
+      
+      if (data.room_id && data.room_id === activeChatId) {
+        return; 
+      }
 
       showNotification(data.message, data.content);
     };

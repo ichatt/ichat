@@ -374,7 +374,8 @@ export default function AdminChatList() {
 
   const filteredChats = allChats.filter(
     (chat) =>
-      chat.status === activeTab && chat.last_message &&
+      chat.status === activeTab &&
+      chat.last_message &&
       chat.visitor_name &&
       chat.visitor_name.trim() !== "" &&
       chat.last_message &&
@@ -467,7 +468,10 @@ export default function AdminChatList() {
                           }} // fix scroll trigger
                           exit={{ opacity: 0, scale: 0.1 }}
                           layout
-                          onClick={() => setSelectedChat(chat)}
+                          onClick={() => {
+                            setSelectedChat(chat);
+                            localStorage.setItem("active_chat_id", chat.id);
+                          }}
                           className={`group flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 rounded-2xl border transition-all cursor-pointer ${
                             chat.has_new
                               ? "bg-slate-200/50 dark:bg-slate-700/60 border-indigo-400 shadow-md"
@@ -530,7 +534,10 @@ export default function AdminChatList() {
             <div className="p-3 sm:p-4 border-b border-white/20 dark:border-slate-800/50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white/40 dark:bg-slate-800/40">
               <div className="flex items-center gap-3">
                 <button
-                  onClick={() => setSelectedChat(null)}
+                  onClick={() => {
+                    localStorage.removeItem("active_chat_id");
+                    setSelectedChat(null);
+                  }}
                   className="p-2 rounded-xl bg-slate-200/50 dark:bg-slate-700/50 hover:bg-slate-300/50 text-slate-700 dark:text-slate-200 transition"
                 >
                   ←
