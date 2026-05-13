@@ -90,6 +90,8 @@ export default function AdminChatList() {
   const typingTimerRef = useRef<NodeJS.Timeout | null>(null);
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
+  const urlRegex = /(https?:\/\/[^\s]+)/g;
+
   // keep selected chat id updated for callbacks
   useEffect(() => {
     selectedChatIdRef.current = selectedChat?.id || null;
@@ -382,6 +384,28 @@ export default function AdminChatList() {
       chat.last_message.trim() !== "",
   );
 
+  // convert to link
+  const renderMessageWithLinks = (text: string) => {
+    const urlRegex = /(https?:\/\/[^\s]+)/g;
+
+    return text.split(urlRegex).map((part, index) => {
+      if (part.match(urlRegex)) {
+        return (
+          <a
+            key={index}
+            href={part}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-500 underline"
+          >
+            {part}
+          </a>
+        );
+      }
+      return part;
+    });
+  };
+
   return (
     <div className="w-full mx-auto p-3 sm:p-4 max-w-5xl">
       <ModalConfirm
@@ -411,8 +435,10 @@ export default function AdminChatList() {
         {!selectedChat ? (
           <div className="flex flex-col h-full overflow-hidden">
             <div className="p-4 sm:p-6 border-b border-white/20 dark:border-slate-800/50 flex-shrink-0">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between
-               gap-4 mb-6 justify">
+              <div
+                className="flex flex-col sm:flex-row sm:items-center sm:justify-between
+               gap-4 mb-6 justify"
+              >
                 <h2 className="text-xl sm:text-2xl font-extrabold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
                   مدیریت گفتگوها
                 </h2>
@@ -484,16 +510,20 @@ export default function AdminChatList() {
                               className={`w-3 h-3 rounded-full ${tabs.find((t) => t.id === activeTab)?.color}`}
                             />
                             <div className="min-w-0">
-                              <h3 className="text-slate-800 dark:text-slate-200 font-bold truncate
-                                sm:text-[1rem] text-[13px]">
+                              <h3
+                                className="text-slate-800 dark:text-slate-200 font-bold truncate
+                                sm:text-[1rem] text-[13px]"
+                              >
                                 {chat.visitor_name}
                               </h3>
                               <p className="text-xs text-slate-500 truncate mt-2">
                                 {chat.visitor_email}
                               </p>
                               {chat.last_message && (
-                                <p className="text-sm mt-1 truncate max-w-[220px] mt-2 sm:max-w-xs text-slate-600 
-                                dark:text-slate-300 sm:text-[14px] text-[12px]">
+                                <p
+                                  className="text-sm mt-1 truncate max-w-[220px] mt-2 sm:max-w-xs text-slate-600 
+                                dark:text-slate-300 sm:text-[14px] text-[12px]"
+                                >
                                   {chat.last_message}
                                 </p>
                               )}
@@ -587,7 +617,7 @@ export default function AdminChatList() {
                   <div
                     className={`px-4 py-2 rounded-2xl sm:text-[1rem] text-[12px] ${msg.sender_type === "admin" ? "bg-indigo-600 text-white" : "bg-slate-200/50 dark:bg-slate-700 dark:text-white"}`}
                   >
-                    {msg.text}
+                    {renderMessageWithLinks(msg.text)}
                   </div>
                   <span className="text-[10px] text-slate-400 mt-1">
                     {msg.timestamp}
