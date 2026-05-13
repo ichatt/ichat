@@ -12,6 +12,7 @@ from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync
 from django.shortcuts import get_object_or_404
 from ninja.responses import Response
+from accounts.models import UserProfile
 from ninja.pagination import paginate, PageNumberPagination
 from django.db.models import Count, Q
 
@@ -128,4 +129,11 @@ def recovery_chat_session(request, room_id: str):
     chat_session.save(update_fields=["deleted"])
     return Response({"detail": "Chat session restored successfully"}, status=200)
 
-
+@router.get("/get-online-users", auth=None)
+def get_online_users(request):
+    online_users = (
+        UserProfile.objects.aggregate(
+            online_users=Count('id', filter=Q(status='online'))
+        )
+    )
+    return Response(online_users, status=200)
