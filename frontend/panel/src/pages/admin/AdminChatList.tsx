@@ -137,9 +137,9 @@ export default function AdminChatList() {
 
         if (isNewMessage && selectedChatIdRef.current !== chat.id)
           // hasNew = true;
-        // if (selectedChatIdRef.current === chat.id) hasNew = false;
+          // if (selectedChatIdRef.current === chat.id) hasNew = false;
 
-        savedLastMessages[chat.id] = chat.last_message;
+          savedLastMessages[chat.id] = chat.last_message;
         // unreadStatus[chat.id] = hasNew;
 
         // return { ...chat, has_new: hasNew };
@@ -372,7 +372,14 @@ export default function AdminChatList() {
     typingTimerRef.current = setTimeout(() => sendTypingStatus(false), 1000);
   };
 
-  const filteredChats = allChats.filter((chat) => chat.status === activeTab);
+  const filteredChats = allChats.filter(
+    (chat) =>
+      chat.status === activeTab && chat.last_message &&
+      chat.visitor_name &&
+      chat.visitor_name.trim() !== "" &&
+      chat.last_message &&
+      chat.last_message.trim() !== "",
+  );
 
   return (
     <div className="w-full mx-auto p-3 sm:p-4 max-w-5xl">
