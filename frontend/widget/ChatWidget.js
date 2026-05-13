@@ -1,14 +1,16 @@
 export default class ChatWidget {
   constructor({
     wsUrl,
+    baseUrl,
     userType,
     title = "پشتیبانی آنلاین",
     subtitle = "پاسخگوی سوالات شما هستیم",
     primaryColor = "#7c3aed",
     apiUrl = "http://192.168.61.180:8000/api/v1/chat/sessions",
   }) {
-    this.wsUrl = wsUrl;
-    this.apiUrl = apiUrl;
+    this.baseUrl = baseUrl;
+    this.wsUrl = wsUrl || `ws://${baseUrl}/ws/chat/`;
+    this.apiUrl = `http://${baseUrl}/api/v1/chat/sessions`;
     this.title = title;
     this.userType = userType;
     this.subtitle = subtitle;
@@ -24,6 +26,8 @@ export default class ChatWidget {
     this.messageQueue = [];
     this.typingInterval = null;
 
+    this.onlineAdmins = 0;
+
     this.validators = {
       name: /^[\u0600-\u06FFa-zA-Z\s]{3,50}$/,
       email: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,
@@ -37,6 +41,11 @@ export default class ChatWidget {
     this._createStructure();
     this._bindEvents();
     await this._checkAuth();
+
+    await this._fetchOnlineAdmins();
+    setInterval(() => {
+      this._fetchOnlineAdmins();
+    }, 10000);
   }
 
   _injectStyles() {
@@ -329,6 +338,9 @@ export default class ChatWidget {
           0 0 0 4px rgba(var(--cw-primary-rgb), 0.12),
           inset 0 1px 0 rgba(255,255,255,0.35);
       }
+          .cw-auth-input::placeholder {
+            color: var(--cw-text);
+          }
 
       .cw-auth-btn {
         background:
@@ -713,7 +725,17 @@ export default class ChatWidget {
           text-align: right;
         }
       }
-    `;
+
+    .cw-online-admins {
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #22c55e;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+      `;
     document.head.appendChild(style);
   }
 
@@ -724,10 +746,15 @@ export default class ChatWidget {
     container.innerHTML = `
       <div class="cw-window" id="cw-window">
         <div class="cw-header">
-          <div class="cw-header-info">
-            <h3>${this.title}</h3>
-            <p>${this.subtitle}</p>
+        <div class="cw-header-info">
+          <h3>${this.title}</h3>
+
+          <p>${this.subtitle}</p>
+
+          <div class="cw-online-admins" id="cw-online-admins">
+            🟢 0 ادمین آنلاین
           </div>
+        </div>
 
           <div class="header-btn-wrapper">
             <button class="cw-close-btn" id="cw-close-btn">✕</button>
@@ -753,7 +780,7 @@ export default class ChatWidget {
           </div>
 
           <div class="cw-form-group">
-            <input type="email" id="cw-auth-email" class="cw-auth-input" placeholder="ایمیل (اختیاری)" dir="ltr">
+            <input type="email" id="cw-auth-email" class="cw-auth-input" placeholder="ایمیل " dir="ltr">
             <div class="cw-error-text" id="cw-email-error"></div>
           </div>
 
@@ -813,6 +840,7 @@ export default class ChatWidget {
       globalAlert: container.querySelector("#cw-global-alert"),
       nameError: container.querySelector("#cw-name-error"),
       emailError: container.querySelector("#cw-email-error"),
+      onlineAdmins: container.querySelector("#cw-online-admins"),
     };
   }
 
@@ -1257,6 +1285,30 @@ export default class ChatWidget {
       if (!this.socket) this._connect();
     } else {
       this.socket.send(JSON.stringify(payload));
+    }
+  }
+
+  // active admins
+  async _fetchOnlineAdmins() {
+    try {
+      const response = await fetch(
+        `http://${this.baseUrl}/api/v1/chat/get-online-users`,
+      );
+
+      if (!response.ok) return;
+
+      const data = await response.json();
+      console.log(data);
+
+      const count = data.online_users || 0;
+
+      this.onlineAdmins = count;
+
+      if (this.elements.onlineAdmins) {
+        this.elements.onlineAdmins.innerHTML = `🟢 ${count} ادمین آنلاین`;
+      }
+    } catch (error) {
+      console.error("online admins error:", error);
     }
   }
 
