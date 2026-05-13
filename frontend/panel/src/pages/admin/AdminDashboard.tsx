@@ -205,11 +205,12 @@ export default function AdminDashboard() {
               data.last_sessions.map((session) => (
                 <div
                   key={session.id}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-2xl bg-white dark:bg-slate-800/40 hover:bg-white/60 dark:hover:bg-slate-800/60 border border-white/30 dark:border-slate-700/30 transition-all gap-4"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-2xl bg-white dark:bg-slate-800/40 hover:bg-white/60 dark:hover:bg-slate-800/60 border
+                   border-white/30 dark:border-slate-700/30 transition-all gap-4"
                 >
-                  <div className="flex items-center gap-4 flex-col md:flex-row align-center justify-center">
+                  <div className="flex items-center gap-4 flex-col md:flex-row items-start justify-start">
                     <div
-                      className={`px-3 py-1 rounded-full text-[10px] font-bold ${getStatusColor(session.status)} shadow-sm`}
+                      className={`px-3 py-1 rounded-full text-[10px] font-bold items-start ${getStatusColor(session.status)} shadow-sm`}
                     >
                       {session.status === "active"
                         ? "در حال گفتگو"
@@ -217,7 +218,7 @@ export default function AdminDashboard() {
                           ? "در انتظار"
                           : "بسته شده"}
                     </div>
-                    <div className="text-center md:text-right">
+                    <div className="text-center md:text-right flex flex-col items-start">
                       <h4 className="font-bold text-slate-800 dark:text-slate-200">
                         {session.visitor_name}
                       </h4>
@@ -254,16 +255,19 @@ export default function AdminDashboard() {
                   className="w-[50px] h-[50px] sm:w-[80px] sm:h-[80px] rounded-[50%] "
                 />
                 <div className="info-wrapper flex flex-col gap-3 sm:mr-[-20%]">
-                  <span className="sm:text-[1rem] text-[12px]">{admin.fullname}</span>
+                  <span className="sm:text-[1rem] text-[12px]">
+                    {admin.fullname}
+                  </span>
                   <span className="text-xs text-slate-400">{admin.email}</span>
                 </div>
                 <span
                   className={`text-[13px] sm:text-[1rem]
-                    ${admin.status == "online"
-                      ? "text-emerald-500 font-bold"
-                      : "text-slate-500"}
-                      `
-                  }
+                    ${
+                      admin.status == "online"
+                        ? "text-emerald-500 font-bold"
+                        : "text-slate-500"
+                    }
+                      `}
                 >
                   {admin.status == "online" ? "آنلاین" : "آفلاین"}
                 </span>
