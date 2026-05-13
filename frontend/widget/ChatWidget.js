@@ -1117,10 +1117,15 @@ export default class ChatWidget {
       const data = JSON.parse(event.data);
 
       if (data.type === "typing") {
+
         if (data.sender_type === "admin") {
           this._showAdminTyping(data.is_typing);
         }
         return;
+      }
+
+      if (data.type === "closed") {
+        this.elements.adminNameBox.style.display = "none";
       }
 
       if (data.message && data.sender_type !== this.userType) {
