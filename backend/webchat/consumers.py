@@ -48,7 +48,7 @@ class BaseChatConsumer(AsyncWebsocketConsumer):
                 'admin_notifications',
                 {
                     'type': 'send_notification',
-                    'message': 'پیام جدید از یک کاربر',
+                    'message': "پیام جدید از طرف بازدیدکننده",
                     'room_id': self.room_id,
                     'content': message_content[:50]
                 }
