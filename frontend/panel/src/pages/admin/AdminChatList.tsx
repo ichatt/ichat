@@ -411,7 +411,8 @@ export default function AdminChatList() {
         {!selectedChat ? (
           <div className="flex flex-col h-full overflow-hidden">
             <div className="p-4 sm:p-6 border-b border-white/20 dark:border-slate-800/50 flex-shrink-0">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between
+               gap-4 mb-6 justify">
                 <h2 className="text-xl sm:text-2xl font-extrabold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
                   مدیریت گفتگوها
                 </h2>
@@ -436,7 +437,7 @@ export default function AdminChatList() {
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id as any)}
-                    className={`flex-1 sm:flex-none px-4 sm:px-6 py-2 rounded-xl text-sm font-medium transition-all ${
+                    className={`flex-1 sm:flex-none px-4 sm:px-6 py-2 rounded-xl sm:text-sm text-[12px] font-medium transition-all ${
                       activeTab === tab.id
                         ? "bg-white dark:bg-slate-700 shadow-md text-indigo-600 dark:text-indigo-400"
                         : "text-slate-600 dark:text-slate-400 hover:bg-white/50 dark:hover:bg-slate-700/50"
@@ -483,14 +484,16 @@ export default function AdminChatList() {
                               className={`w-3 h-3 rounded-full ${tabs.find((t) => t.id === activeTab)?.color}`}
                             />
                             <div className="min-w-0">
-                              <h3 className="text-slate-800 dark:text-slate-200 font-bold truncate">
+                              <h3 className="text-slate-800 dark:text-slate-200 font-bold truncate
+                                sm:text-[1rem] text-[13px]">
                                 {chat.visitor_name}
                               </h3>
-                              <p className="text-xs text-slate-500 truncate">
+                              <p className="text-xs text-slate-500 truncate mt-2">
                                 {chat.visitor_email}
                               </p>
                               {chat.last_message && (
-                                <p className="text-sm mt-1 truncate max-w-[220px] sm:max-w-xs text-slate-600 dark:text-slate-300">
+                                <p className="text-sm mt-1 truncate max-w-[220px] mt-2 sm:max-w-xs text-slate-600 
+                                dark:text-slate-300 sm:text-[14px] text-[12px]">
                                   {chat.last_message}
                                 </p>
                               )}
@@ -582,7 +585,7 @@ export default function AdminChatList() {
                   className={`flex flex-col max-w-[85%] sm:max-w-[70%] ${msg.sender_type === "admin" ? "mr-auto items-start" : "ml-auto items-end"}`}
                 >
                   <div
-                    className={`px-4 py-2 rounded-2xl ${msg.sender_type === "admin" ? "bg-indigo-600 text-white" : "bg-slate-200/50 dark:bg-slate-700 dark:text-white"}`}
+                    className={`px-4 py-2 rounded-2xl sm:text-[1rem] text-[12px] ${msg.sender_type === "admin" ? "bg-indigo-600 text-white" : "bg-slate-200/50 dark:bg-slate-700 dark:text-white"}`}
                   >
                     {msg.text}
                   </div>
@@ -628,7 +631,7 @@ export default function AdminChatList() {
                 value={inputValue}
                 onChange={handleTypingChange}
                 placeholder="پیام خود را بنویسید..."
-                className="flex-1 dark:text-slate-300 dark:bg-slate-800/50 border border-[#f1f1f1] dark:border-slate-700 rounded-xl px-4 py-2"
+                className="flex-1 dark:text-slate-300  sm:text-[1rem] text-[12px] dark:bg-slate-800/50 border border-[#f1f1f1] dark:border-slate-700 rounded-xl px-4 py-2"
               />
               <Button
                 type="submit"

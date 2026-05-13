@@ -67,7 +67,8 @@ export default function MainLayout() {
   return (
     <>
       <div className="min-h-screen bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-300">
-        <header className="p-4 flex justify-between items-center bg-white/40 dark:bg-slate-900/40 backdrop-blur-md border-b border-white/50 dark:border-slate-700/50 sticky top-0 z-50">
+        <header className="p-4 flex justify-center flex-wrap gap-10 sm:justify-between items-center bg-white/40 dark:bg-slate-900/40 backdrop-blur-md border-b border-white/50 dark:border-slate-700/50 sticky top-0 z-50
+          ">
           <AdminProfileWidget />
           <div className="flex gap-5 justify-center items-center">
             <ThemeToggle />

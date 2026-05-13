@@ -45,7 +45,7 @@ export default function LogoutButton() {
     >
       <LogOut size={18} />
 
-      <span className="text-sm font-medium">
+      <span className="sm:text-sm font-medium text-[13px]">
         {loading ? "درحال خروج..." : "خروج"}
       </span>
     </button>

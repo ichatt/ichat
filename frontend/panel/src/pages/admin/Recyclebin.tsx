@@ -67,7 +67,7 @@ export default function Recyclebin() {
             >
               <ArrowRight size={20} />
             </button>
-            <h1 className="text-2xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
+            <h1 className="sm:text-2xl text-[] font-bold text-slate-800 dark:text-white flex items-center gap-2">
               <Trash2 className="text-rose-500" />
               سطل زباله گفتگوها
             </h1>
@@ -89,7 +89,7 @@ export default function Recyclebin() {
               className="flex flex-col items-center justify-center py-20 text-slate-500 dark:text-slate-400"
             >
               <AlertCircle size={64} className="mb-4 opacity-50" />
-              <p className="text-lg">سطل زباله خالی است.</p>
+              <p className="sm:text-lg text-[14px]">سطل زباله خالی است.</p>
             </motion.div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -105,16 +105,19 @@ export default function Recyclebin() {
                   >
                     <div className="flex-column md:flex justify-between items-start">
                       <div className="space-y-1">
-                        <div className="flex items-center gap-2 text-slate-800 dark:text-slate-100 font-medium">
+                        <div className="flex items-center gap-2 text-slate-800 dark:text-slate-100 
+                        font-medium sm:text-[1rem] text-[13px]">
                           <User size={16} className="text-indigo-500" />
                           {session.visitor_name || "کاربر ناشناس"}
                         </div>
-                        <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+                        <div className="flex items-center gap-2 text-sm text-slate-500
+                         dark:text-slate-400 sm:text-[1rem] text-[12px] mt-3">
                           <Mail size={14} />
                           {session.visitor_email || "بدون ایمیل"}
                         </div>
                       </div>
-                      <div className="flex items-center gap-1 text-xs text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-md">
+                      <div className="flex items-center gap-1 text-xs text-slate-400 bg-slate-100 
+                       dark:bg-slate-800 px-2 py-1 rounded-md mt-3">
                         <Calendar size={12} />
                         {new Date(session.created_at).toLocaleDateString('fa-IR')}
                       </div>
@@ -124,7 +127,10 @@ export default function Recyclebin() {
                     <div className="flex items-center gap-3 pt-2 border-t border-slate-200/50 dark:border-slate-600/50 mt-auto">
                       <button
                         onClick={() => handleRecovery(session.id)}
-                        className="flex-1 flex items-center justify-center gap-2 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 transition-colors font-medium text-sm"
+                        className="flex-1 flex items-center justify-center gap-2 py-2 rounded-xl
+                         bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400
+                          hover:bg-indigo-100 dark:hover:bg-indigo-500/20 transition-colors 
+                          font-medium sm:text-sm text-[13px]"
                       >
                         <RefreshCcw size={16} />
                         بازیابی

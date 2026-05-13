@@ -251,17 +251,18 @@ export default function AdminDashboard() {
                 <img
                   src={`${import.meta.env.VITE_BASE_URL}${admin.avatar}`}
                   alt="admin picture"
-                  className="w-[80px] h-[80px] rounded-[50%] "
+                  className="w-[50px] h-[50px] sm:w-[80px] sm:h-[80px] rounded-[50%] "
                 />
-                <div className="info-wrapper flex flex-col gap-3 mr-[-20%]">
-                  <span>{admin.fullname}</span>
+                <div className="info-wrapper flex flex-col gap-3 sm:mr-[-20%]">
+                  <span className="sm:text-[1rem] text-[12px]">{admin.fullname}</span>
                   <span className="text-xs text-slate-400">{admin.email}</span>
                 </div>
                 <span
-                  className={
-                    admin.status == "online"
+                  className={`text-[13px] sm:text-[1rem]
+                    ${admin.status == "online"
                       ? "text-emerald-500 font-bold"
-                      : "text-slate-500"
+                      : "text-slate-500"}
+                      `
                   }
                 >
                   {admin.status == "online" ? "آنلاین" : "آفلاین"}

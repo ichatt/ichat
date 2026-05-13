@@ -11,7 +11,13 @@ export default function Button({ children, isLoading, ...props }: ButtonProps) {
       whileHover={{ scale: 1.01, translateY: -2 }}
       whileTap={{ scale: 0.98 }}
       disabled={isLoading}
-      className="relative w-full py-3.5 cursor-pointer px-4 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-semibold rounded-xl shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50 transition-all duration-300 outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-[#0f172a] disabled:opacity-70 disabled:cursor-not-allowed overflow-hidden group"
+      className="relative w-full py-3.5 cursor-pointer px-4 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 
+        text-white font-semibold rounded-xl shadow-lg 
+        shadow-indigo-500/30 hover:shadow-indigo-500/50 
+        transition-all duration-300 outline-none focus:ring-2
+        focus:ring-offset-2 focus:ring-indigo-500
+        dark:focus:ring-offset-[#0f172a] disabled:opacity-70 
+        disabled:cursor-not-allowed overflow-hidden group sm:text-[1rem] text-[13px]"
       {...props}
     >
       {/* shine effect*/}

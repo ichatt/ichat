@@ -56,10 +56,10 @@ export default function AdminProfileWidget() {
       className="relative flex items-center gap-3 pr-4 p-1 cursor-pointer rounded-full bg-white/50 dark:bg-slate-800/50 backdrop-blur-md border border-slate-200 dark:border-slate-700 shadow-sm transition-colors group overflow-hidden"
     >
       <div className="text-left flex flex-col justify-center">
-        <span className="text-sm font-bold text-slate-700 dark:text-slate-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors line-clamp-1">
+        <span className="sm:text-sm text-[13px] font-bold text-slate-700 dark:text-slate-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors line-clamp-1">
           {profile.first_name} {profile.last_name}
         </span>
-        <span className="text-[10px] text-slate-500 dark:text-slate-400">
+        <span className="text-[10px] text-slate-500 dark:text-slate-400 mt-1">
           مدیر سیستم
         </span>
       </div>
