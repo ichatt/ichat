@@ -6,6 +6,9 @@ import Alert from "../../components/ui/Alert";
 import Button from "../../components/ui/Button";
 import ModalConfirm from "../../components/ui/ModalConfirm";
 import Toast from "../../components/ui/Toast.jsx";
+import SearchInput from "../../components/ui/SearchInput";
+import { useChatSearch } from "../../hooks/useChatSearch.js";
+import HighlightText from "../../components/ui/HighlightText.js";
 
 interface ChatSession {
   id: string;
@@ -374,15 +377,14 @@ export default function AdminChatList() {
     typingTimerRef.current = setTimeout(() => sendTypingStatus(false), 1000);
   };
 
-  const filteredChats = allChats.filter(
+  const filteredChatsBase = allChats.filter(
     (chat) =>
       chat.status === activeTab &&
-      chat.last_message &&
-      chat.visitor_name &&
-      chat.visitor_name.trim() !== "" &&
-      chat.last_message &&
-      chat.last_message.trim() !== "",
+      chat.visitor_name?.trim() &&
+      chat.last_message?.trim(),
   );
+
+  const { query, setQuery, filteredChats } = useChatSearch(filteredChatsBase);
 
   // convert to link
   const renderMessageWithLinks = (text: string) => {
@@ -442,6 +444,9 @@ export default function AdminChatList() {
                 <h2 className="text-xl sm:text-2xl font-extrabold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
                   مدیریت گفتگوها
                 </h2>
+
+                <SearchInput value={query} onChange={setQuery} />
+
                 <div className="list-btns gap-3 flex">
                   <button
                     onClick={() => navigate("/admin/recyclebin")}
@@ -514,7 +519,7 @@ export default function AdminChatList() {
                                 className="text-slate-800 dark:text-slate-200 font-bold truncate
                                 sm:text-[1rem] text-[13px]"
                               >
-                                {chat.visitor_name}
+                                <HighlightText text={chat.visitor_name} query={query} />
                               </h3>
                               <p className="text-xs text-slate-500 truncate mt-2">
                                 {chat.visitor_email}
@@ -524,7 +529,7 @@ export default function AdminChatList() {
                                   className="text-sm mt-1 truncate max-w-[220px] mt-2 sm:max-w-xs text-slate-600 
                                 dark:text-slate-300 sm:text-[14px] text-[12px]"
                                 >
-                                  {chat.last_message}
+                                   <HighlightText text={chat.last_message} query={query} />
                                 </p>
                               )}
                             </div>
