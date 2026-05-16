@@ -515,23 +515,49 @@ export default function AdminChatList() {
                               className={`w-3 h-3 rounded-full ${tabs.find((t) => t.id === activeTab)?.color}`}
                             />
                             <div className="min-w-0">
-                              <h3
-                                className="text-slate-800 dark:text-slate-200 font-bold truncate
+                              <div className="flex gap-5 items-center justify-start">
+                                <h3
+                                  className="text-slate-800 dark:text-slate-200 font-bold truncate
                                 sm:text-[1rem] text-[13px]"
-                              >
-                                <HighlightText text={chat.visitor_name} query={query} />
-                              </h3>
+                                >
+                                  <HighlightText
+                                    text={chat.visitor_name}
+                                    query={query}
+                                  />
+                                </h3>
+                                <p className="text-xs px-3 py-1  text-green-700 dark:text-green-300 truncate border text-center rounded">
+                                  <HighlightText
+                                    text={chat.site}
+                                    query={query}
+                                  />
+                                </p>
+                              </div>
                               <p className="text-xs text-slate-500 truncate mt-2">
-                                {chat.visitor_email}
+                                <HighlightText
+                                  text={chat.visitor_email}
+                                  query={query}
+                                />
                               </p>
+
                               {chat.last_message && (
                                 <p
                                   className="text-sm mt-1 truncate max-w-[220px] mt-2 sm:max-w-xs text-slate-600 
                                 dark:text-slate-300 sm:text-[14px] text-[12px]"
                                 >
-                                   <HighlightText text={chat.last_message} query={query} />
+                                  <HighlightText
+                                    text={chat.last_message}
+                                    query={query}
+                                  />
                                 </p>
                               )}
+
+                              <p className="text-xs mt-3 opacity-[0.5]">
+                                IP : 
+                                <HighlightText
+                                  text={chat.visitor_ip}
+                                  query={query}
+                                />
+                              </p>
                             </div>
                           </div>
                           <div className="flex items-center justify-between sm:flex-col sm:items-end gap-2 text-xs">
