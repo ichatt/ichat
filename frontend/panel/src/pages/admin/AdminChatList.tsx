@@ -55,7 +55,7 @@ export default function AdminChatList() {
   const navigate = useNavigate();
   const SOCKET_BASE_URL = import.meta.env.VITE_SOCKET_BASE_URL;
 
-  // --- states ---
+  // states
   const [activeTab, setActiveTab] = useState<"waiting" | "active" | "closed">(
     "active",
   );
@@ -270,7 +270,7 @@ export default function AdminChatList() {
     };
   }, [selectedChat, SOCKET_BASE_URL]);
 
-  // --- handlers ---
+  // handlers
   const closeChatSession = async () => {
     if (!selectedChat) return;
     try {
@@ -297,7 +297,7 @@ export default function AdminChatList() {
 
   const sendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!inputValue.trim() || !ws.current || selectedChat?.status === "closed")
+    if (!inputValue.trim() || !ws.current)
       return;
 
     const currentMessage = inputValue;
@@ -388,6 +388,7 @@ export default function AdminChatList() {
 
   // convert to link
   const renderMessageWithLinks = (text: string) => {
+      if (!text) return null;
     const urlRegex = /(https?:\/\/[^\s]+)/g;
 
     return text.split(urlRegex).map((part, index) => {
@@ -415,6 +416,7 @@ export default function AdminChatList() {
         message="آیا از حذف این گفتگو اطمینان دارید؟"
         onCancel={() => setDeleteModal({ show: false, chatId: null })}
         onConfirm={confirmDeleteChat}
+
       />
       <Toast
         show={toast.show}
@@ -552,7 +554,7 @@ export default function AdminChatList() {
                               )}
 
                               <p className="text-xs mt-3 opacity-[0.5]">
-                                IP : 
+                                IP :
                                 <HighlightText
                                   text={chat.visitor_ip}
                                   query={query}
@@ -618,7 +620,7 @@ export default function AdminChatList() {
               <div className="flex items-center gap-2">
                 {selectedChat.status !== "closed" && (
                   <button
-                    onClick={closeChatSession}
+                    onClick={() => closeChatSession()}
                     className="px-3 py-1 rounded-full text-xs text-white bg-red-500"
                   >
                     بستن
@@ -696,9 +698,9 @@ export default function AdminChatList() {
               />
               <Button
                 type="submit"
-                disabled={
-                  !inputValue.trim() || selectedChat.status === "closed"
-                }
+                // disabled={
+                //   !inputValue.trim() || selectedChat.status === "closed"
+                // }
                 style={{ flexBasis: "20%" }}
               >
                 ارسال
