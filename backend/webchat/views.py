@@ -30,9 +30,14 @@ class SessionsListSchema(Schema):
     visitor_email: Optional[str]
     visitor_ip: Optional[str]
     last_message: Optional[str] = None
+    assigned_admin: Optional[str] = None
     site: str
     status: str
     created_at: datetime
+    
+    @staticmethod
+    def resolve_assigned_admin(obj):
+        return obj.assigned_admin.username if obj.assigned_admin else None
 
 class ChatSessionSchemaIn(Schema):
     visitor_token: Optional[str] = None
@@ -43,6 +48,9 @@ class ChatSessionSchemaIn(Schema):
 class ChatSessionSchemaOut(Schema):
     visitor_token: str
     access_token: str
+    
+class DeleteChatSessionsSchema(Schema):
+    room_ids: List[str]
     
     
 @router.post("/sessions", auth=None, response=ChatSessionSchemaOut)
@@ -108,16 +116,27 @@ def get_session_messages(request, session_id: str):
     return Response({'messages': list(messages)}, status=200)
 
 @router.delete("/chat-session/delete", auth=AuthBearer())
-def delete_chat_session(request, room_id: str):
-    chat_session = get_object_or_404(ChatSession, id=room_id, deleted=False)
+def delete_chat_session(request, data: DeleteChatSessionsSchema):
+    room_ids = list(set(data.room_ids))
     
-    if chat_session.deleted:
-        return Response({"detail": "Chat session already deleted!"}, status=400)
+    if not room_ids:
+        return Response({"detail": "room_ids cannot be empty."}, status=400)
     
-    chat_session.deleted = True
-    chat_session.save(update_fields=["deleted"])
-    return Response({"detail": "Chat session deleted successfully"}, status=202)
-
+    chat_sessions = ChatSession.objects.filter(id__in=room_ids, deleted=False)
+    found_ids = set(str(chat_session.id) for chat_session in chat_sessions)
+    requested_ids = set(room_ids)
+    not_found_or_already_deleted = list(requested_ids - found_ids)
+    deleted_count = chat_sessions.update(deleted=True)
+    
+    return Response(
+        {
+            "detail": "Chat sessions deleted successfully.",
+            "deleted_count": deleted_count,
+            "not_found_or_already_deleted": not_found_or_already_deleted,
+        },
+        status=202,
+    )
+    
 @router.patch("/chat-session/recovery", auth=AuthBearer())
 def recovery_chat_session(request, room_id: str):
     chat_session = get_object_or_404(ChatSession, id=room_id, deleted=True)
