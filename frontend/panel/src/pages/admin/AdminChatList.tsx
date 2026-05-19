@@ -344,7 +344,12 @@ export default function AdminChatList() {
     if (!deleteModal.chatId) return;
     try {
       await http.delete(
-        `/chat/chat-session/delete?room_id=${deleteModal.chatId}`,
+        `/chat/chat-session/delete`,
+        {
+          data : {
+            room_ids : [deleteModal.chatId]
+          }
+        }
       );
       setAllChats((prev) =>
         prev.filter((chat) => chat.id !== deleteModal.chatId),
