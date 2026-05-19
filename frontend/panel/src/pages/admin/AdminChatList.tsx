@@ -343,14 +343,11 @@ export default function AdminChatList() {
   const confirmDeleteChat = async () => {
     if (!deleteModal.chatId) return;
     try {
-      await http.delete(
-        `/chat/chat-session/delete`,
-        {
-          data : {
-            room_ids : [deleteModal.chatId]
-          }
-        }
-      );
+      await http.delete(`/chat/chat-session/delete`, {
+        data: {
+          room_ids: [deleteModal.chatId],
+        },
+      });
       setAllChats((prev) =>
         prev.filter((chat) => chat.id !== deleteModal.chatId),
       );
@@ -630,6 +627,34 @@ export default function AdminChatList() {
                                       text={chat.site}
                                       query={query}
                                     />
+                                  </p>
+                                  <p>
+                                    {chat.assigned_admin && (
+                                      <div className="flex items-center gap-2">
+                                        {selectedChat?.id === chat.id && (
+                                          <motion.span
+                                            className="w-2 h-2 bg-green-500 rounded-full"
+                                            animate={{ scale: [1, 1.6, 1] }}
+                                            transition={{
+                                              duration: 1.2,
+                                              repeat: Infinity,
+                                            }}
+                                          />
+                                        )}
+
+                                        <p
+                                          className={`text-xs font-medium px-2 py-1 rounded-md
+                                          ${
+                                            selectedChat?.id === chat.id
+                                              ? "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300"
+                                              : "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300"
+                                          }`}
+                                        >
+                                          <span>ادمین پاسخگو :  </span>
+                                          {chat.assigned_admin}
+                                        </p>
+                                      </div>
+                                    )}
                                   </p>
                                 </div>
                                 <p className="text-xs text-slate-500 truncate mt-2">
