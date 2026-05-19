@@ -101,12 +101,12 @@ export default function Recyclebin() {
                   <motion.div
                     key={session.id}
                     layout
-                    initial={{ opacity: 0, scale: 0.9 }}
+                    initial={{ opacity: 0, scale:1 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{
                       opacity: 0,
                       scale: 0.9,
-                      transition: { duration: 0.2 },
+                      transition: { duration: 0.2},
                     }}
                     transition={{
                       layout: { duration: 0.1, ease: "easeInOut" }, 
