@@ -66,6 +66,8 @@ export default function AdminChatList() {
   const [isVisitorTyping, setIsVisitorTyping] = useState(false);
   const [visibleCount, setVisibleCount] = useState(4); // show 4 items initially
   const [loading, setLoading] = useState(false);
+  const [selectedChatIds, setSelectedChatIds] = useState<string[]>([]);
+  const [isBulkSelectMode, setIsBulkSelectMode] = useState(false);
 
   // ui states
   const [alert, setAlert] = useState({
@@ -270,6 +272,11 @@ export default function AdminChatList() {
     };
   }, [selectedChat, SOCKET_BASE_URL]);
 
+  //exit of chat selecting
+  useEffect(() => {
+    if (!isBulkSelectMode) setSelectedChatIds([]);
+  }, [isBulkSelectMode]);
+
   // handlers
   const closeChatSession = async () => {
     if (!selectedChat) return;
@@ -297,8 +304,7 @@ export default function AdminChatList() {
 
   const sendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!inputValue.trim() || !ws.current)
-      return;
+    if (!inputValue.trim() || !ws.current) return;
 
     const currentMessage = inputValue;
     setInputValue("");
@@ -348,8 +354,14 @@ export default function AdminChatList() {
         type: "success",
         message: "گفتگو با موفقیت حذف شد.",
       });
+      setTimeout(() => {
+        setToast((prev) => ({ ...prev, show: false }));
+      }, 1000);
     } catch (error) {
       setToast({ show: true, type: "error", message: "خطا در حذف گفتگو." });
+      setTimeout(() => {
+        setToast((prev) => ({ ...prev, show: false }));
+      }, 1000);
     }
     setDeleteModal({ show: false, chatId: null });
     setTimeout(() => setToast((prev) => ({ ...prev, show: false })), 2500);
@@ -388,7 +400,7 @@ export default function AdminChatList() {
 
   // convert to link
   const renderMessageWithLinks = (text: string) => {
-      if (!text) return null;
+    if (!text) return null;
     const urlRegex = /(https?:\/\/[^\s]+)/g;
 
     return text.split(urlRegex).map((part, index) => {
@@ -409,6 +421,52 @@ export default function AdminChatList() {
     });
   };
 
+  //select chat to delete
+  const toggleChatSelection = (chatId: string) => {
+    setSelectedChatIds((prev) =>
+      prev.includes(chatId)
+        ? prev.filter((id) => id !== chatId)
+        : [...prev, chatId],
+    );
+  };
+
+  // delete multi chats
+  const deleteSelectedChats = async () => {
+    if (selectedChatIds.length === 0) return;
+
+    try {
+      await http.delete("/chat/chat-session/delete", {
+        data: {
+          room_ids: selectedChatIds,
+        },
+      });
+
+      setAllChats((prev) =>
+        prev.filter((chat) => !selectedChatIds.includes(chat.id)),
+      );
+
+      setSelectedChatIds([]);
+
+      setToast({
+        show: true,
+        type: "success",
+        message: "مکالمات انتخاب شده حذف شدند",
+      });
+      setTimeout(() => {
+        setToast((prev) => ({ ...prev, show: false }));
+      }, 1000);
+    } catch (error) {
+      setToast({
+        show: true,
+        type: "error",
+        message: "خطا در حذف مکالمات",
+      });
+      setTimeout(() => {
+        setToast((prev) => ({ ...prev, show: false }));
+      }, 1000);
+    }
+  };
+
   return (
     <div className="w-full mx-auto p-3 sm:p-4 max-w-5xl">
       <ModalConfirm
@@ -416,7 +474,6 @@ export default function AdminChatList() {
         message="آیا از حذف این گفتگو اطمینان دارید؟"
         onCancel={() => setDeleteModal({ show: false, chatId: null })}
         onConfirm={confirmDeleteChat}
-
       />
       <Toast
         show={toast.show}
@@ -486,99 +543,139 @@ export default function AdminChatList() {
               ref={chatListRef}
               className="p-3 sm:p-6 flex-1 overflow-y-auto"
             >
+              {/* multi select */}
+              {filteredChats.length > 0 && (
+                <button
+                  onClick={() => setIsBulkSelectMode((prev) => !prev)}
+                  className={`px-4 py-2 rounded-xl text-sm font-medium transition-all border mb-[1rem] ${
+                    isBulkSelectMode
+                      ? "bg-transparent text-indigo-500 border-indigo-500 shadow-md"
+                      : "bg-transparent text-indigo-500 border-indigo-500 hover:bg-slate-100"
+                  }`}
+                >
+                  {isBulkSelectMode ? "X" : "حذف گروهی"}
+                </button>
+              )}
+
+              {/* multi delete btn */}
+              {isBulkSelectMode && selectedChatIds.length > 0 && (
+                <button
+                  onClick={deleteSelectedChats}
+                  className="bg-rose-600 hover:bg-rose-700 mr-3 text-white px-4 py-2 rounded-xl text-sm font-semibold transition-all shadow-md"
+                >
+                  حذف مکالمات ({selectedChatIds.length})
+                </button>
+              )}
+
               <div className="space-y-3 sm:space-y-4">
                 <AnimatePresence mode="popLayout">
                   {filteredChats.length > 0
                     ? filteredChats.slice(0, visibleCount).map((chat) => (
-                        <motion.div
-                          key={chat.id}
-                          variants={listItemVariants}
-                          initial="hidden"
-                          whileInView="visible"
-                          viewport={{
-                            root: chatListRef,
-                            once: true,
-                            margin: "-10px",
-                          }} // fix scroll trigger
-                          exit={{ opacity: 0, scale: 0.1 }}
-                          layout
-                          onClick={() => {
-                            setSelectedChat(chat);
-                            localStorage.setItem("active_chat_id", chat.id);
-                          }}
-                          className={`group flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 rounded-2xl border transition-all cursor-pointer ${
-                            chat.has_new
-                              ? "bg-slate-200/50 dark:bg-slate-700/60 border-indigo-400 shadow-md"
-                              : "bg-slate-200/50 dark:bg-slate-800/30 border-white/40 dark:border-slate-700/40"
-                          }`}
-                        >
-                          <div className="flex items-center gap-3">
-                            <div
-                              className={`w-3 h-3 rounded-full ${tabs.find((t) => t.id === activeTab)?.color}`}
+                        <div className="flex items-center justify-center gap-2">
+                          {isBulkSelectMode && (
+                            <input
+                              type="checkbox"
+                              checked={selectedChatIds.includes(chat.id)}
+                              onChange={(e) => {
+                                e.stopPropagation();
+                                toggleChatSelection(chat.id);
+                              }}
+                              className="w-5 h-5 cursor-pointer accent-indigo-500 border-gray-300 rounded-sm shadow-sm"
                             />
-                            <div className="min-w-0">
-                              <div className="flex gap-5 items-center justify-start">
-                                <h3
-                                  className="text-slate-800 dark:text-slate-200 font-bold truncate
+                          )}
+                          <motion.div
+                            key={chat.id}
+                            variants={listItemVariants}
+                            initial="hidden"
+                            whileInView="visible"
+                            viewport={{
+                              root: chatListRef,
+                              once: true,
+                              margin: "-10px",
+                            }} // fix scroll trigger
+                            exit={{ opacity: 0, scale: 0.1 }}
+                            layout
+                            onClick={() => {
+                              setSelectedChat(chat);
+                              localStorage.setItem("active_chat_id", chat.id);
+                            }}
+                            className={`group flex flex-col sm:flex-row w-full sm:items-center sm:justify-between gap-3 p-4 rounded-2xl border transition-all cursor-pointer ${
+                              chat.has_new
+                                ? "bg-slate-200/50 dark:bg-slate-700/60 border-indigo-400 shadow-md"
+                                : "bg-slate-200/50 dark:bg-slate-800/30 border-white/40 dark:border-slate-700/40"
+                            }`}
+                          >
+                            <div className="flex items-center gap-3">
+                              <div
+                                className={`w-3 h-3 rounded-full ${tabs.find((t) => t.id === activeTab)?.color}`}
+                              />
+                              <div className="min-w-0">
+                                <div className="flex gap-5 items-center justify-start">
+                                  <h3
+                                    className="text-slate-800 dark:text-slate-200 font-bold truncate
                                 sm:text-[1rem] text-[13px]"
-                                >
+                                  >
+                                    <HighlightText
+                                      text={chat.visitor_name}
+                                      query={query}
+                                    />
+                                  </h3>
+                                  <p className="text-xs px-3 py-1  text-green-700 dark:text-green-300 truncate border text-center rounded">
+                                    <HighlightText
+                                      text={chat.site}
+                                      query={query}
+                                    />
+                                  </p>
+                                </div>
+                                <p className="text-xs text-slate-500 truncate mt-2">
                                   <HighlightText
-                                    text={chat.visitor_name}
+                                    text={chat.visitor_email}
                                     query={query}
                                   />
-                                </h3>
-                                <p className="text-xs px-3 py-1  text-green-700 dark:text-green-300 truncate border text-center rounded">
+                                </p>
+
+                                {chat.last_message && (
+                                  <p
+                                    className="text-sm mt-1 truncate max-w-[220px] mt-2 sm:max-w-xs text-slate-600 
+                                dark:text-slate-300 sm:text-[14px] text-[12px]"
+                                  >
+                                    <HighlightText
+                                      text={chat.last_message}
+                                      query={query}
+                                    />
+                                  </p>
+                                )}
+
+                                <p className="text-xs mt-3 opacity-[0.5]">
+                                  IP :
                                   <HighlightText
-                                    text={chat.site}
+                                    text={chat.visitor_ip}
                                     query={query}
                                   />
                                 </p>
                               </div>
-                              <p className="text-xs text-slate-500 truncate mt-2">
-                                <HighlightText
-                                  text={chat.visitor_email}
-                                  query={query}
-                                />
-                              </p>
-
-                              {chat.last_message && (
-                                <p
-                                  className="text-sm mt-1 truncate max-w-[220px] mt-2 sm:max-w-xs text-slate-600 
-                                dark:text-slate-300 sm:text-[14px] text-[12px]"
-                                >
-                                  <HighlightText
-                                    text={chat.last_message}
-                                    query={query}
-                                  />
-                                </p>
-                              )}
-
-                              <p className="text-xs mt-3 opacity-[0.5]">
-                                IP :
-                                <HighlightText
-                                  text={chat.visitor_ip}
-                                  query={query}
-                                />
-                              </p>
                             </div>
-                          </div>
-                          <div className="flex items-center justify-between sm:flex-col sm:items-end gap-2 text-xs">
-                            <p className="text-slate-400">
-                              {new Date(chat.created_at).toLocaleDateString(
-                                "fa-IR",
-                              )}
-                            </p>
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setDeleteModal({ show: true, chatId: chat.id });
-                              }}
-                              className="text-rose-500 hover:text-rose-700 px-2 py-1 rounded hover:bg-rose-100 dark:hover:bg-rose-900/30"
-                            >
-                              حذف
-                            </button>
-                          </div>
-                        </motion.div>
+                            <div className="flex items-center justify-between sm:flex-col sm:items-end gap-2 text-xs">
+                              <p className="text-slate-400">
+                                {new Date(chat.created_at).toLocaleDateString(
+                                  "fa-IR",
+                                )}
+                              </p>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setDeleteModal({
+                                    show: true,
+                                    chatId: chat.id,
+                                  });
+                                }}
+                                className="text-rose-500 hover:text-rose-700 px-2 py-1 rounded hover:bg-rose-100 dark:hover:bg-rose-900/30"
+                              >
+                                حذف
+                              </button>
+                            </div>
+                          </motion.div>
+                        </div>
                       ))
                     : !loading && (
                         <div className="text-center py-16 text-slate-400">
