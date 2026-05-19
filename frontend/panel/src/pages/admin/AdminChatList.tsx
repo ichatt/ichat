@@ -612,7 +612,7 @@ export default function AdminChatList() {
                                 className={`w-3 h-3 rounded-full ${tabs.find((t) => t.id === activeTab)?.color}`}
                               />
                               <div className="min-w-0">
-                                <div className="flex gap-5 items-center justify-start">
+                                <div className="flex sm:gap-5 sm:flex-row sm:items-center sm:justify-start flex-col gap-4 justify-center items-start">
                                   <h3
                                     className="text-slate-800 dark:text-slate-200 font-bold truncate
                                 sm:text-[1rem] text-[13px]"
