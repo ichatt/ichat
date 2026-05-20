@@ -10,6 +10,7 @@ interface ChatSession {
   visitor_email: string;
   status: "waiting" | "active" | "closed";
   created_at: string;
+  last_message : string;
 }
 
 interface Admin {
@@ -203,6 +204,7 @@ export default function AdminDashboard() {
           <div className="space-y-3">
             {data?.last_sessions && data.last_sessions.length > 0 ? (
               data.last_sessions.map((session) => (
+                session.visitor_name?.trim() && session.last_message?.trim() && session.visitor_email?.trim() &&
                 <div
                   key={session.id}
                   className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-2xl bg-white dark:bg-slate-800/40 hover:bg-white/60 dark:hover:bg-slate-800/60 border

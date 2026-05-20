@@ -395,7 +395,8 @@ export default function AdminChatList() {
     (chat) =>
       chat.status === activeTab &&
       chat.visitor_name?.trim() &&
-      chat.last_message?.trim(),
+      chat.last_message?.trim() &&
+      chat.visitor_email?.trim()
   );
 
   const { query, setQuery, filteredChats } = useChatSearch(filteredChatsBase);

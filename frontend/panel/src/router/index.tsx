@@ -1,4 +1,4 @@
-import { createBrowserRouter , Navigate} from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 import MainLayout from "../components/layout/MainLayout";
 import AuthLayout from "../components/layout/AuthLayout";
 import Login from "../pages/auth/Login";
@@ -14,10 +14,11 @@ export const router = createBrowserRouter([
   {
     errorElement: <AppErrorBoundary />,
     HydrateFallback: HydrateFallback,
+    // element: <ProtectedRoute />,
     children: [
       {
         path: "/",
-        element: <Navigate to="/admin" replace />
+        element: <Navigate to="/admin" replace />,
       },
       {
         element: <AuthLayout />,
