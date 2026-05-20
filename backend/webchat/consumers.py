@@ -90,10 +90,11 @@ class BaseChatConsumer(AsyncWebsocketConsumer):
     @database_sync_to_async
     def save_message(self, content):
         try:
-            session = ChatSession.objects.get(id=self.room_id, status__in=['waiting', 'active', 'closed'])
-            if session.status == 'waiting' and self.sender_type == 'admin':
+            session = ChatSession.objects.get(id=self.room_id)
+            if session.status != 'active' and self.sender_type == 'admin':
                 session.status = 'active'
-                session.save(update_fields=['status'])
+                session.assigned_admin = self.admin_user
+                session.save(update_fields=['status', 'assigned_admin'])
             return Message.objects.create(
                 room=session, 
                 sender_type=self.sender_type,
