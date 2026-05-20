@@ -16,7 +16,7 @@ from ninja.responses import Response
 router = Router(tags=['Auth'])
 
 def create_jwt_token(user_id: int) -> str:
-    expiration = datetime.now(timezone.utc) + timedelta(days=5)
+    expiration = datetime.now(timezone.utc) + timedelta(days=1)
     payload = {
         "user_id": user_id,
         "exp": expiration
