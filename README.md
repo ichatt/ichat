@@ -64,7 +64,7 @@ The system supports:
 
 ---
 
-# 2.System Architecture 🏗️
+# 2. System Architecture 🏗️
 
 ```text
 Visitor Client (React + TypeScript)
@@ -90,7 +90,7 @@ Visitor Client (React + TypeScript)
 
 ---
 
-# Communication Flow
+# 3. Communication Flow
 
 ## Phase 1: Session Initialization
 
@@ -141,7 +141,7 @@ Once connected:
 
 ---
 
-# Backend Structure
+# 4. Backend Structure 
 
 ## `auth.py`
 
