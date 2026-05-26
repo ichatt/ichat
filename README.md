@@ -86,6 +86,8 @@ Visitor Client (React + TypeScript)
  Support Dashboard
 ```
 
+<img width="1536" height="1024" alt="image (3)" src="https://github.com/user-attachments/assets/082f3e60-9cb6-4258-a3e0-4a27b9f8d81d" />
+
 ---
 
 # Communication Flow
