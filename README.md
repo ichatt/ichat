@@ -7,35 +7,38 @@ Humanity really looked at HTTP and said: “What if requests never ended?” and
 
 ---
 
-# 1. System Overview
+# 1. System Overview 🤖
 
 This project implements a real-time customer support chat platform using:
 
-Django
-Django Ninja
-Django Channels
-In-memory caching layer (Redis-compatible design)
-WebSocket communication
-JWT-based administrator authentication
-Persistent chat storage using SQLite
+- Django
+- Django Ninja
+- Django Channels
+- In-memory caching layer (Redis-compatible design)
+- WebSocket communication
+- JWT-based administrator authentication
+- Persistent chat storage using SQLite
 
 The architecture is divided into two communication layers:
 
-Layer	Purpose
-REST API	Session initialization and management
-WebSocket	Real-time bi-directional messaging
+### Layer	Purpose
+
+REST API	=> Session initialization and management
+
+WebSocket	=> Real-time bi-directional messaging
+
 
 The system supports:
 
-Visitor-to-admin live chat
-Real-time typing indicators
-Admin dashboard notifications
-Session lifecycle management
-Soft deletion and recovery
-Temporary WebSocket access tokens
-Role-based communication flows
+- Visitor-to-admin live chat
+- Real-time typing indicators
+- Admin dashboard notifications
+- Session lifecycle management
+- Soft deletion and recovery
+- Temporary WebSocket access tokens
+- Role-based communication flows
 
-## Frontend
+### Frontend
 - React
 - TypeScript
 - WebSocket API
@@ -43,7 +46,7 @@ Role-based communication flows
 
 ---
 
-# Features
+### Features 🚀
 
 - Real-time visitor-to-admin communication
 - WebSocket-based messaging
@@ -61,7 +64,7 @@ Role-based communication flows
 
 ---
 
-# System Architecture
+# 2.System Architecture 🏗️
 
 ```text
 Visitor Client (React + TypeScript)
