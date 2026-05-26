@@ -1,8 +1,7 @@
-from django.shortcuts import render
 from webchat.models import ChatSession, Message
 from accounts.models import UserProfile
 from ninja import Router, Schema
-from typing import List, Optional
+from typing import Optional
 from accounts.api import AuthBearer
 from django.db.models import Count, Q
 from django.db.models import OuterRef, Subquery

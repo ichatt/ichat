@@ -13,7 +13,6 @@ from asgiref.sync import async_to_sync
 from django.shortcuts import get_object_or_404
 from ninja.responses import Response
 from accounts.models import UserProfile
-from ninja.pagination import paginate, PageNumberPagination
 from django.db.models import Count, Q
 
 router = Router(tags=["Web Chat"])
