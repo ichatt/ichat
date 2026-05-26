@@ -94,6 +94,10 @@ Visitor Client (React + TypeScript)
 
 # 3. Communication Flow
 
+
+https://github.com/user-attachments/assets/178e30ce-1e28-4fa7-b328-37c72b9b6d0e
+
+
 ## Phase 1: Session Initialization
 
 The visitor creates a chat session through a REST API endpoint.
