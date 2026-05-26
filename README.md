@@ -5,6 +5,8 @@ This project provides a complete live chat infrastructure between visitors and s
 Because apparently modern users expect instant communication instead of patiently waiting three business days like it’s 2004.
 Humanity really looked at HTTP and said: “What if requests never ended?” and thus WebSockets were born. Somehow, against all odds, this architecture is actually clean and scalable. So credit where it’s due.
 
+<img width="2878" height="1563" alt="Screenshot 2026-05-26 140122" src="https://github.com/user-attachments/assets/84c77ff6-e841-4637-acdf-12f8424cfcd4" />
+
 ---
 
 # 1. System Overview 🤖
