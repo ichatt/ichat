@@ -1,6 +1,0 @@
-{
-  "python-envs.defaultEnvManager": "ms-python.python:pipenv",
-  "emmet.includeLanguages": {
-    "javascript": "javascriptreact"
-  }
-}
