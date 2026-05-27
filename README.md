@@ -1,4 +1,13 @@
-# Real-Time WebSocket Chat System
+# Real-Time Customer Support Chat Engine
+
+
+[![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://www.python.org)
+[![Django](https://img.shields.io/badge/Django-4.2+-green.svg)](https://docs.djangoproject.com)
+[![Django Channels](https://img.shields.io/badge/Channels-Asynchronous-orange.svg)](https://channels.readthedocs.io)
+[![Django Ninja](https://img.shields.io/badge/Ninja-Fast_API-red.svg)](https://django-ninja.rest-framework.com)
+[![Redis Cache](https://img.shields.io/badge/Redis-Caching-darkred.svg)](https://redis.io)
+
+
 
 A scalable real-time customer support chat platform built with Django, Django Ninja, Django Channels, React, and TypeScript.
 This project provides a complete live chat infrastructure between visitors and support administrators using REST APIs and WebSocket communication. The system supports real-time messaging, typing indicators, admin notifications, chat session management, temporary WebSocket authentication, and persistent message storage.
@@ -230,6 +239,10 @@ REST API layer implemented using Django Ninja.
 The frontend is implemented using React and TypeScript, providing a modern and responsive real-time communication interface for both visitors and support administrators. It is responsible for managing WebSocket connections, rendering live messages instantly, synchronizing typing states between participants, maintaining session persistence, handling notifications, and supporting interactive admin dashboard operations. The architecture is designed to ensure stable bidirectional communication while keeping the user experience smooth even during reconnect scenarios, because apparently humans now expect conversations to survive unstable internet connections and their own browser refresh habits.
 
 On the visitor side, the application supports anonymous chat initialization, automatic WebSocket reconnection, real-time messaging, and typing indicators to create a seamless support experience without requiring authentication. On the administrative side, the dashboard provides live notifications, multi-session management, real-time room monitoring, and dynamic session status updates, allowing support operators to manage multiple active conversations simultaneously. Naturally, modern support systems evolved into air traffic control panels where several conversations can collapse in parallel with impressive efficiency.
+
+
+https://github.com/user-attachments/assets/703af774-707f-482e-b46a-784b37f4173f
+
 
 ---
 
