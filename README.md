@@ -29,17 +29,6 @@ REST API	=> Session initialization and management
 
 WebSocket	=> Real-time bi-directional messaging
 
-
-The system supports:
-
-- Visitor-to-admin live chat
-- Real-time typing indicators
-- Admin dashboard notifications
-- Session lifecycle management
-- Soft deletion and recovery
-- Temporary WebSocket access tokens
-- Role-based communication flows
-
 ### Frontend
 - React
 - TypeScript
