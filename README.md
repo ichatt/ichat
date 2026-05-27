@@ -338,20 +338,16 @@ from django.core.management.utils import get_random_secret_key
 print(get_random_secret_key())
 ```
 
-Then add it to your .env file:
-
-       SECRET_KEY=your-secret-key
-
 Once the setup is complete, start the development server using:
 
+       python manage.py migrate
        python manage.py runserver
 
 For accessing the admin dashboard, use the following development credentials:
 
-‍‍‍```python
-       Username: admin
-       Password: adminadmin123!
-```
+        Username: admin
+        Password: adminadmin123!
+
 Naturally, this password should never survive contact with a production server unless the goal is to turn your infrastructure into a public art installation for hackers.
 
 ---
