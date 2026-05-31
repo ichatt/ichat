@@ -259,17 +259,6 @@ The frontend is built with React and TypeScript and provides two real-time inter
 
 It is responsible for session initialization, REST communication, WebSocket lifecycle management, live message rendering, typing state synchronization, local session persistence, and interactive dashboard operations.
 
-## Frontend Stack
-
-- React
-- TypeScript
-- React Router
-- Tailwind CSS
-- Framer Motion
-- Axios
-- Native WebSocket API
-- LocalStorage
-
 ---
 
 ## Visitor Interface Features
@@ -458,8 +447,8 @@ npm run dev
 
 # Frontend Environment Variables
 Create a .env file in the frontend directory and configure the required variables:
-VITE_API_BASE_URL=http://127.0.0.1:8000
-VITE_SOCKET_BASE_URL=ws://127.0.0.1:8000/ws
+VITE_API_BASE_URL=http://127.0.0.1:8001
+VITE_SOCKET_BASE_URL=ws://127.0.0.1:8001/ws
 
 # Frontend Notes
 VITE_API_BASE_URL is used for REST API requests
