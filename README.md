@@ -1,12 +1,17 @@
 # Real-Time Customer Support Chat Engine
 
-
 [![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://www.python.org)
 [![Django](https://img.shields.io/badge/Django-4.2+-green.svg)](https://docs.djangoproject.com)
 [![Django Channels](https://img.shields.io/badge/Channels-Asynchronous-orange.svg)](https://channels.readthedocs.io)
 [![Django Ninja](https://img.shields.io/badge/Ninja-Fast_API-red.svg)](https://django-ninja.rest-framework.com)
 [![Redis Cache](https://img.shields.io/badge/Redis-Caching-darkred.svg)](https://redis.io)
-
+[![React](https://img.shields.io/badge/React-18+-61DAFB.svg?logo=react&logoColor=black)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5+-3178C6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3+-38B2AC.svg?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![React Router](https://img.shields.io/badge/React_Router-Routing-CA4245.svg?logo=reactrouter&logoColor=white)](https://reactrouter.com)
+[![Framer Motion](https://img.shields.io/badge/Framer_Motion-Animation-black.svg?logo=framer&logoColor=white)](https://www.framer.com/motion)
+[![Axios](https://img.shields.io/badge/Axios-HTTP_Client-5A29E4.svg)](https://axios-http.com)
+[![WebSocket](https://img.shields.io/badge/WebSocket-RealTime-orange.svg)](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket)
 
 
 A scalable real-time customer support chat platform built with Django, Django Ninja, Django Channels, React, and TypeScript.
@@ -21,7 +26,7 @@ Humanity really looked at HTTP and said: “What if requests never ended?” and
 # 1. System Overview 🤖
 
 This project implements a real-time customer support chat platform using:
-
+### Backend
 - Django
 - Django Ninja
 - Django Channels
@@ -30,13 +35,24 @@ This project implements a real-time customer support chat platform using:
 - JWT-based administrator authentication
 - Persistent chat storage using SQLite
 
+### Frontend
+- React
+- TypeScript
+- React Router
+- Tailwind CSS
+- Framer Motion
+- Axios
+- Native WebSocket API
+- LocalStorage-based session persistence
+- Component-based UI architecture
+- Debounced client-side search and filtering
+
 The architecture is divided into two communication layers:
 
-### Layer	Purpose
-
-        REST API	=> Session initialization and management
-        WebSocket	=> Real-time bi-directional messaging
-
+| Layer | Purpose |
+|---|---|
+| REST API | Session initialization and management |
+| WebSocket | Real-time bi-directional messaging |
 ---
 
 ### Features 🚀
@@ -236,10 +252,104 @@ REST API layer implemented using Django Ninja.
 
 # 5. Frontend Architecture 📱
 
-The frontend is implemented using React and TypeScript, providing a modern and responsive real-time communication interface for both visitors and support administrators. It is responsible for managing WebSocket connections, rendering live messages instantly, synchronizing typing states between participants, maintaining session persistence, handling notifications, and supporting interactive admin dashboard operations. The architecture is designed to ensure stable bidirectional communication while keeping the user experience smooth even during reconnect scenarios, because apparently humans now expect conversations to survive unstable internet connections and their own browser refresh habits.
+The frontend is built with React and TypeScript and provides two real-time interfaces:
 
-On the visitor side, the application supports anonymous chat initialization, automatic WebSocket reconnection, real-time messaging, and typing indicators to create a seamless support experience without requiring authentication. On the administrative side, the dashboard provides live notifications, multi-session management, real-time room monitoring, and dynamic session status updates, allowing support operators to manage multiple active conversations simultaneously. Naturally, modern support systems evolved into air traffic control panels where several conversations can collapse in parallel with impressive efficiency.
+- A visitor-facing chat widget
+- An administrative support dashboard
 
+It is responsible for session initialization, REST communication, WebSocket lifecycle management, live message rendering, typing state synchronization, local session persistence, and interactive dashboard operations.
+
+## Frontend Stack
+
+- React
+- TypeScript
+- React Router
+- Tailwind CSS
+- Framer Motion
+- Axios
+- Native WebSocket API
+- LocalStorage
+
+---
+
+## Visitor Interface Features
+
+- Anonymous chat session initialization
+- Temporary token-based WebSocket connection
+- Real-time message sending and receiving
+- Typing indicator support
+- Automatic reconnect handling
+- Session restore after refresh
+- Responsive chat widget UI
+
+---
+
+## Admin Dashboard Features
+
+- Tab-based session filtering (`waiting`, `active`, `closed`)
+- Live session list updates
+- Real-time room selection and conversation rendering
+- Real-time admin-to-visitor messaging
+- Typing indicator visibility
+- Unread / new message indicators
+- Session close workflow
+- Soft delete and recovery support
+- Search across chat sessions
+- Debounced client-side filtering
+- Highlighted search matches in the session list
+- Incremental list rendering / infinite scroll behavior
+
+---
+
+## Frontend Responsibilities
+
+### REST Responsibilities
+- Create visitor chat sessions
+- Fetch chat session lists
+- Fetch conversation history
+- Close sessions
+- Delete or restore sessions
+- Retrieve online admin statistics
+
+### WebSocket Responsibilities
+- Connect visitors to temporary session channels
+- Connect admins to room-specific chat channels
+- Connect admins to live notification channels
+- Receive and render real-time messages instantly
+- Synchronize typing events between participants
+- Update UI state on incoming events without page reload
+
+---
+
+## Frontend State and Persistence
+
+The frontend maintains lightweight client-side persistence using `localStorage` for items such as:
+
+- active chat session identifiers
+- last received messages
+- API key / access token references (development flow)
+- session continuity after refresh
+
+This helps preserve dashboard state and improve continuity during reconnect or refresh scenarios.
+
+---
+
+## Search and Session List UX
+
+The admin dashboard includes a client-side search system designed to improve session navigation.
+
+### Search capabilities
+- Search by visitor name
+- Search by visitor email
+- Search by visitor IP
+- Search by site
+- Search by latest message preview
+
+### UX behavior
+- Debounced input handling
+- Status-based filtering before search
+- Highlighted matches in the session list
+- Efficient rendering for larger chat lists
 
 https://github.com/user-attachments/assets/703af774-707f-482e-b46a-784b37f4173f
 
@@ -328,8 +438,33 @@ Recommended production upgrades:
 | Local Channels Layer | Redis Channel Layer |
 
 ---
-
+## Security Considerations
+- Temporary visitor WebSocket tokens
+- JWT-protected admin channels
+- Role-based admin authorization
+- Cache-backed access validation
+- Session isolation per room
+- Environment-based secret management
+---
 # Installation & Setup
+
+## Frontend Setup
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+
+# Frontend Environment Variables
+Create a .env file in the frontend directory and configure the required variables:
+VITE_API_BASE_URL=http://127.0.0.1:8000
+VITE_SOCKET_BASE_URL=ws://127.0.0.1:8000/ws
+
+# Frontend Notes
+VITE_API_BASE_URL is used for REST API requests
+VITE_SOCKET_BASE_URL is used for WebSocket connections
+Local development assumes the Django server is running locally
 
 To run the project locally, first create and activate a Python virtual environment, then install all required dependencies using pip install -r requirements.txt. After installing the dependencies, run Django migrations to create the SQLite database using python manage.py migrate. The project also requires a Django SECRET_KEY, which should be stored inside a .env file instead of being hardcoded directly into the settings module, because apparently developers collectively decided environment variables are the adult way to hide panic-inducing secrets. You can generate a secure key using Django’s built-in utility:
 
