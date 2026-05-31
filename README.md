@@ -444,35 +444,52 @@ npm install
 npm run dev
 ```
 
-
-# Frontend Environment Variables
+## Frontend Environment Variables
 Create a .env file in the frontend directory and configure the required variables:
 VITE_API_BASE_URL=http://127.0.0.1:8001
 VITE_SOCKET_BASE_URL=ws://127.0.0.1:8001/ws
 
-# Frontend Notes
+## Frontend Notes
 VITE_API_BASE_URL is used for REST API requests
 VITE_SOCKET_BASE_URL is used for WebSocket connections
 Local development assumes the Django server is running locally
 
-To run the project locally, first create and activate a Python virtual environment, then install all required dependencies using pip install -r requirements.txt. After installing the dependencies, run Django migrations to create the SQLite database using python manage.py migrate. The project also requires a Django SECRET_KEY, which should be stored inside a .env file instead of being hardcoded directly into the settings module, because apparently developers collectively decided environment variables are the adult way to hide panic-inducing secrets. You can generate a secure key using Django’s built-in utility:
+## Backend Setup
+To run the project locally, start by creating and activating a Python virtual environment, because installing packages globally is how small problems grow up to become therapy sessions.
+
+After activating the virtual environment, install the required dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Next, run the Django migrations to create the local SQLite database:
+
+```bash
+python manage.py migrate
+```
+
+The project also requires a Django `SECRET_KEY`, which should be stored inside a `.env` file instead of being hardcoded directly into the settings module. Hardcoding secrets is generally frowned upon, mostly because future-you deserves fewer reasons to question past-you’s life choices.
+
+You can generate a secure Django secret key using the built-in utility:
 
 ```python
 from django.core.management.utils import get_random_secret_key
 print(get_random_secret_key())
 ```
 
-Once the setup is complete, start the development server using:
+Once everything is ready and the database has been properly convinced to exist, start the development server:
 
-       python manage.py migrate
-       python manage.py runserver
+```bash
+python manage.py runserver
+```
 
-For accessing the admin dashboard, use the following development credentials:
+For accessing the admin dashboard in local development, use the following credentials:
 
-        Username: admin
-        Password: adminadmin123!
-
-Naturally, this password should never survive contact with a production server unless the goal is to turn your infrastructure into a public art installation for hackers.
+```text
+Username: admin
+Password: adminadmin123!
+```
 
 ---
 
